@@ -47,6 +47,7 @@ const PatientSchema = z.object({
   fullName: z.string().min(3, 'الاسم الكامل مطلوب'),
   phone: z.string().optional(),
   birthDate: z.string().min(1, 'تاريخ الميلاد مطلوب'),
+  address: z.string().optional(),
 });
 
 type PatientFormValues = z.infer<typeof PatientSchema>;
@@ -64,6 +65,7 @@ export default function PatientClientPage({ patients }: { patients: Patient[] })
       fullName: '',
       phone: '',
       birthDate: '',
+      address: '',
     },
   });
 
@@ -72,6 +74,8 @@ export default function PatientClientPage({ patients }: { patients: Patient[] })
     formData.append('fullName', data.fullName);
     formData.append('phone', data.phone || '');
     formData.append('birthDate', data.birthDate);
+    formData.append('address', data.address || '');
+
 
     const result = await createPatient(formData);
 
@@ -138,6 +142,19 @@ export default function PatientClientPage({ patients }: { patients: Patient[] })
                     </FormItem>
                   )}
                 />
+                 <FormField
+                  control={form.control}
+                  name="birthDate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>تاريخ الميلاد</FormLabel>
+                      <FormControl>
+                        <Input type="date" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={form.control}
                   name="phone"
@@ -151,14 +168,14 @@ export default function PatientClientPage({ patients }: { patients: Patient[] })
                     </FormItem>
                   )}
                 />
-                <FormField
+                 <FormField
                   control={form.control}
-                  name="birthDate"
+                  name="address"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>تاريخ الميلاد</FormLabel>
+                      <FormLabel>العنوان (اختياري)</FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} />
+                        <Input placeholder="مثال: الرياض، حي الملز" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -186,8 +203,8 @@ export default function PatientClientPage({ patients }: { patients: Patient[] })
           <TableHeader>
             <TableRow>
               <TableHead>الاسم الكامل</TableHead>
+              <TableHead>العمر</TableHead>
               <TableHead>رقم الهاتف</TableHead>
-              <TableHead>تاريخ الميلاد</TableHead>
               <TableHead>تاريخ التسجيل</TableHead>
               <TableHead>
                 <span className="sr-only">الإجراءات</span>
@@ -203,8 +220,8 @@ export default function PatientClientPage({ patients }: { patients: Patient[] })
                       {patient.fullName}
                     </Link>
                   </TableCell>
-                  <TableCell>{patient.phone}</TableCell>
-                  <TableCell>{format(new Date(patient.birthDate), 'd MMMM yyyy', { locale: ar })}</TableCell>
+                  <TableCell>{new Date().getFullYear() - new Date(patient.birthDate).getFullYear()}</TableCell>
+                  <TableCell>{patient.phone || 'N/A'}</TableCell>
                   <TableCell>{format(new Date(patient.createdAt), 'd MMMM yyyy', { locale: ar })}</TableCell>
                   <TableCell>
                     <Link href={`/dashboard/patients/${patient.id}`}>
