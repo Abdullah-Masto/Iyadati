@@ -97,7 +97,7 @@ function PatientHistoryTab({ visits }: { visits: Visit[] }) {
                 </CardHeader>
                 <CardContent>
                   <div 
-                    className="prose prose-sm max-w-none prose-p:my-1" 
+                    className="prose prose-sm max-w-none prose-p:my-1 ql-editor" 
                     dangerouslySetInnerHTML={{ __html: visit[selectedSection]! }} 
                   />
                 </CardContent>
@@ -113,6 +113,29 @@ function PatientHistoryTab({ visits }: { visits: Visit[] }) {
     </Card>
   );
 }
+
+const QuillEditor = ({ value, onChange }: { value: string; onChange: (value: string) => void }) => {
+    return (
+        <div className="bg-white">
+            <ReactQuill
+                theme="snow"
+                value={value}
+                onChange={onChange}
+                modules={{
+                    toolbar: [
+                        [{ 'header': [1, 2, 3, false] }],
+                        ['bold', 'italic', 'underline', 'strike'],
+                        [{'list': 'ordered'}, {'list': 'bullet'}, {'indent': '-1'}, {'indent': '+1'}],
+                        ['link', 'image'],
+                        [{ 'direction': 'rtl' }],
+                        [{ 'align': [] }],
+                        ['clean']
+                    ],
+                }}
+            />
+        </div>
+    );
+};
 
 
 export default function PatientDetailClientPage({
@@ -201,17 +224,6 @@ export default function PatientDetailClientPage({
   
   const age = new Date().getFullYear() - new Date(patient.birthDate).getFullYear();
 
-  const quillModules = {
-    toolbar: [
-      [{ 'header': [1, 2, 3, false] }],
-      ['bold', 'italic', 'underline', 'strike'],
-      [{'list': 'ordered'}, {'list': 'bullet'}, {'indent': '-1'}, {'indent': '+1'}],
-      ['link', 'image'],
-      [{ 'direction': 'rtl' }],
-      [{ 'align': [] }],
-      ['clean']
-    ],
-  };
 
   return (
     <div className="space-y-6" id="print-area">
@@ -272,30 +284,23 @@ export default function PatientDetailClientPage({
                         />
 
                         {visitSections.map(section => (
-                          <FormField
-                            key={section.name}
-                            control={visitForm.control}
-                            name={section.name}
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel className="flex items-center gap-2">
-                                  <section.icon className="h-4 w-4" />
-                                  {section.label}
-                                </FormLabel>
-                                <FormControl>
-                                  <div className="bg-white">
-                                    <ReactQuill
-                                        theme="snow"
-                                        value={field.value}
-                                        onChange={field.onChange}
-                                        modules={quillModules}
-                                    />
-                                  </div>
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
+                            <FormField
+                                key={section.name}
+                                control={visitForm.control}
+                                name={section.name}
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="flex items-center gap-2">
+                                            <section.icon className="h-4 w-4" />
+                                            {section.label}
+                                        </FormLabel>
+                                        <FormControl>
+                                            <QuillEditor value={field.value || ''} onChange={field.onChange} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
                         ))}
                         
                         <div className="flex gap-2 justify-end">
