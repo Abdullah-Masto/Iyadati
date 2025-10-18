@@ -7,7 +7,6 @@ import { z } from 'zod';
 import { format } from 'date-fns';
 import { ar } from 'date-fns/locale';
 import { CalendarIcon, FileIcon, Paperclip, PlusCircle, Printer, Upload, Stethoscope, FlaskConical, BookImage, Pill, ScrollText, History } from 'lucide-react';
-import dynamic from 'next/dynamic';
 
 import type { Patient, Visit, Attachment } from '@/lib/definitions';
 import { useToast } from '@/hooks/use-toast';
@@ -21,10 +20,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 
-import 'react-quill/dist/quill.snow.css';
-
-const ReactQuill = dynamic(() => import('react-quill'), { ssr: false });
 
 const VisitSchema = z.object({
   visitDate: z.string().min(1, 'تاريخ الفحص مطلوب'),
@@ -97,8 +94,8 @@ function PatientHistoryTab({ visits }: { visits: Visit[] }) {
                 </CardHeader>
                 <CardContent>
                   <div 
-                    className="prose prose-sm max-w-none prose-p:my-1 ql-editor" 
-                    dangerouslySetInnerHTML={{ __html: visit[selectedSection]! }} 
+                    className="prose prose-sm max-w-none prose-p:my-1" 
+                    dangerouslySetInnerHTML={{ __html: visit[selectedSection]!.replace(/\n/g, '<br />') }} 
                   />
                 </CardContent>
               </Card>
@@ -113,29 +110,6 @@ function PatientHistoryTab({ visits }: { visits: Visit[] }) {
     </Card>
   );
 }
-
-const QuillEditor = ({ value, onChange }: { value: string; onChange: (value: string) => void }) => {
-    return (
-        <div className="bg-white">
-            <ReactQuill
-                theme="snow"
-                value={value}
-                onChange={onChange}
-                modules={{
-                    toolbar: [
-                        [{ 'header': [1, 2, 3, false] }],
-                        ['bold', 'italic', 'underline', 'strike'],
-                        [{'list': 'ordered'}, {'list': 'bullet'}, {'indent': '-1'}, {'indent': '+1'}],
-                        ['link', 'image'],
-                        [{ 'direction': 'rtl' }],
-                        [{ 'align': [] }],
-                        ['clean']
-                    ],
-                }}
-            />
-        </div>
-    );
-};
 
 
 export default function PatientDetailClientPage({
@@ -295,7 +269,7 @@ export default function PatientDetailClientPage({
                                             {section.label}
                                         </FormLabel>
                                         <FormControl>
-                                            <QuillEditor value={field.value || ''} onChange={field.onChange} />
+                                            <Textarea {...field} rows={5} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -336,7 +310,7 @@ export default function PatientDetailClientPage({
                               visit[section.name] && (
                                 <div key={section.name}>
                                   <h4 className="font-bold flex items-center gap-2 mb-2"><section.icon className="h-4 w-4" />{section.label}</h4>
-                                  <div className="prose prose-sm max-w-none prose-p:my-1 ql-editor" dangerouslySetInnerHTML={{ __html: visit[section.name]! }} />
+                                  <div className="prose prose-sm max-w-none prose-p:my-1" dangerouslySetInnerHTML={{ __html: visit[section.name]!.replace(/\n/g, '<br />') }} />
                                 </div>
                               )
                             ))}

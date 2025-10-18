@@ -72,19 +72,3 @@
     @apply bg-background text-foreground font-body;
   }
 }
-
-/* React Quill Styles */
-@layer components {
-  .ql-toolbar {
-    @apply rounded-t-md border-input bg-card;
-  }
-  .ql-container {
-    @apply rounded-b-md border-input bg-card;
-  }
-  .ql-editor {
-    @apply min-h-[120px] text-base;
-  }
-  .ql-editor.ql-blank::before {
-    @apply not-italic text-muted-foreground;
-  }
-}
