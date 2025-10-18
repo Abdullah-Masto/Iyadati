@@ -224,11 +224,11 @@ export default function PatientClientPage({ patients }: { patients: Patient[] })
                   <TableCell>{patient.phone || 'N/A'}</TableCell>
                   <TableCell>{format(new Date(patient.createdAt), 'd MMMM yyyy', { locale: ar })}</TableCell>
                   <TableCell>
-                    <Link href={`/dashboard/patients/${patient.id}`}>
-                      <Button variant="outline" size="sm">
+                    <Button asChild variant="outline" size="sm">
+                      <Link href={`/dashboard/patients/${patient.id}`}>
                         عرض الملف
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))

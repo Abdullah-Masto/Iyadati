@@ -16,7 +16,7 @@ import {
   SidebarInset,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { Home, Users, LogOut, Settings, PanelRight } from 'lucide-react';
+import { Home, Users, HardDriveDownload, LogOut, Settings, PanelRight } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -31,6 +31,7 @@ import {
 const navItems = [
   { href: '/dashboard', icon: Home, label: 'لوحة التحكم' },
   { href: '/dashboard/patients', icon: Users, label: 'المرضى' },
+  { href: '/dashboard/backup', icon: HardDriveDownload, label: 'النسخ الاحتياطي' },
 ];
 
 export default function DashboardLayout({
@@ -50,9 +51,9 @@ export default function DashboardLayout({
           <SidebarMenu>
             {navItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href} passHref legacyBehavior>
+                <Link href={item.href}>
                   <SidebarMenuButton
-                    isActive={pathname.startsWith(item.href)}
+                    isActive={pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href))}
                     tooltip={item.label}
                   >
                     <item.icon />
@@ -73,7 +74,7 @@ export default function DashboardLayout({
                       <AvatarFallback>د</AvatarFallback>
                     </Avatar>
                     <div className="text-right group-data-[collapsible=icon]:hidden">
-                      <p className="text-sm font-medium">اسم الطبيب</p>
+                      <p className="text-sm font-medium">د. عبدالله</p>
                       <p className="text-xs text-muted-foreground">طبيب عام</p>
                     </div>
                  </div>
