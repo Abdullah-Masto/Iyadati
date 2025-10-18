@@ -6,6 +6,8 @@ import {
   createPatient as dbCreatePatient, 
   createVisit as dbCreateVisit, 
   createAttachment as dbCreateAttachment,
+  getAllData,
+  restoreAllData,
 } from './data';
 
 const PatientSchema = z.object({
@@ -89,8 +91,6 @@ export async function createAttachment(formData: FormData) {
     }
 
     try {
-        // Note: In a real app, you would handle file upload to a blob storage here
-        // and save the URL/reference instead of just the file name.
         await dbCreateAttachment({
             patientId: validatedFields.data.patientId,
             fileName: validatedFields.data.fileName,
@@ -105,4 +105,28 @@ export async function createAttachment(formData: FormData) {
     }
 }
 
-    
+
+// Backup & Restore Actions
+export async function downloadBackup() {
+    try {
+        const data = await getAllData();
+        return { success: true, data };
+    } catch (error) {
+        return { success: false, message: 'فشل تصدير البيانات.' };
+    }
+}
+
+export async function restoreBackup(data: any) {
+    try {
+        // Basic validation
+        if (!data || !Array.isArray(data.patients) || !Array.isArray(data.visits) || !Array.isArray(data.attachments)) {
+            throw new Error('ملف النسخة الاحتياطية غير صالح أو تالف.');
+        }
+        await restoreAllData(data);
+        revalidatePath('/dashboard', 'layout');
+        return { success: true };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'فشلت عملية الاستعادة.';
+        return { success: false, message };
+    }
+}

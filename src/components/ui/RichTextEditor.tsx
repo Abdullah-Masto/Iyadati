@@ -1,14 +1,14 @@
 'use client';
 
-import { useEditor, EditorContent, BubbleMenu, FloatingMenu } from '@tiptap/react';
+import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
 import { useCallback } from 'react';
-import { Bold, Italic, Strikethrough, Code, List, ListOrdered, Image as ImageIcon, Pilcrow } from 'lucide-react';
-import { Button } from './button';
+import { Bold, Italic, Strikethrough, List, ListOrdered, Image as ImageIcon } from 'lucide-react';
 import { Toggle } from './toggle';
 import { cn } from '@/lib/utils';
+import { Button } from './button';
 
 interface RichTextEditorProps {
   value: string;
@@ -29,7 +29,7 @@ const EditorToolbar = ({ editor }: { editor: any }) => {
   }, [editor]);
 
   return (
-    <div className="border border-input rounded-t-md p-1 flex items-center gap-1 flex-wrap">
+    <div className="border border-input rounded-t-md p-1 flex items-center gap-1 flex-wrap bg-background">
       <Toggle
         size="sm"
         pressed={editor.isActive('bold')}
@@ -56,17 +56,17 @@ const EditorToolbar = ({ editor }: { editor: any }) => {
 
       <Toggle
         size="sm"
-        pressed={editor.isActive('heading', { level: 1 })}
-        onPressedChange={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-      >
-        <span className="font-bold">H1</span>
-      </Toggle>
-      <Toggle
-        size="sm"
         pressed={editor.isActive('heading', { level: 2 })}
         onPressedChange={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
       >
-        <span className="font-bold">H2</span>
+        <span className="font-bold text-sm">H2</span>
+      </Toggle>
+      <Toggle
+        size="sm"
+        pressed={editor.isActive('heading', { level: 3 })}
+        onPressedChange={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
+      >
+        <span className="font-bold text-sm">H3</span>
       </Toggle>
       
       <div className="w-[1px] h-6 bg-border mx-1" />
@@ -102,7 +102,12 @@ export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorP
       StarterKit.configure({
         // Other options
       }),
-      Image,
+      Image.configure({
+        inline: false,
+        HTMLAttributes: {
+          class: 'rounded-md',
+        },
+      }),
       Placeholder.configure({
         placeholder: placeholder || 'اكتب شيئاً...',
       }),
@@ -114,8 +119,8 @@ export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorP
     editorProps: {
       attributes: {
         class: cn(
-          'prose dark:prose-invert',
-          'min-h-[150px] w-full max-w-full rounded-b-md border border-t-0 border-input bg-background px-3 py-2 text-sm ring-offset-background',
+          'prose dark:prose-invert prose-sm',
+          'min-h-[150px] w-full max-w-full rounded-b-md border border-t-0 border-input bg-card px-3 py-2 text-sm ring-offset-background',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
         ),
       },

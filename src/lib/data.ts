@@ -1,5 +1,4 @@
 import type { Patient, Visit, Attachment } from './definitions';
-import { format } from 'date-fns';
 
 let patients: Patient[] = [
   {
@@ -25,24 +24,24 @@ let visits: Visit[] = [
     id: 'v1',
     patientId: '1',
     visitDate: '2023-10-26',
-    clinicalExamination: 'المريض يعاني من صداع نصفي حاد.',
-    labExamination: 'فحص دم شامل، النتائج طبيعية.',
+    clinicalExamination: '<p>المريض يعاني من <strong>صداع نصفي</strong> حاد.</p><img src="https://picsum.photos/seed/brain/400/200" alt="x-ray" />',
+    labExamination: '<p>فحص دم شامل، النتائج <em>طبيعية</em>.</p>',
     radiologyExamination: '',
-    diagnosis: 'صداع نصفي مع هالة بصرية.',
-    medications: 'Sumatriptan 50mg عند اللزوم.',
-    medicationHistory: 'لا يوجد تاريخ مرضي مهم.',
+    diagnosis: '<h2>صداع نصفي مع هالة بصرية.</h2>',
+    medications: '<ul><li>Sumatriptan 50mg عند اللزوم.</li></ul>',
+    medicationHistory: '<p>لا يوجد تاريخ مرضي مهم.</p>',
     createdAt: new Date().toISOString(),
   },
   {
     id: 'v2',
     patientId: '2',
     visitDate: '2023-11-01',
-    clinicalExamination: 'شكوى من ألم في الحلق وسعال جاف.',
+    clinicalExamination: '<p>شكوى من ألم في الحلق وسعال جاف.</p>',
     labExamination: '',
     radiologyExamination: '',
-    diagnosis: 'التهاب بلعوم فيروسي.',
-    medications: 'مسكنات ومشروبات دافئة.',
-    medicationHistory: 'حساسية من البنسلين.',
+    diagnosis: '<h3>التهاب بلعوم فيروسي.</h3>',
+    medications: '<ol><li>مسكنات</li><li>مشروبات دافئة</li></ol>',
+    medicationHistory: '<p>حساسية من <strong>البنسلين</strong>.</p>',
     createdAt: new Date().toISOString(),
   },
 ];
@@ -113,7 +112,7 @@ export async function createVisit(data: Omit<Visit, 'id' | 'createdAt'>): Promis
     createdAt: new Date().toISOString(),
   };
   visits.unshift(newVisit);
-  return newVisit;
+return newVisit;
 }
 
 // --- Attachment Functions ---
@@ -148,4 +147,18 @@ export async function getStats() {
         return patientDate.getMonth() === today.getMonth() && patientDate.getFullYear() === today.getFullYear();
     }).length;
     return { totalPatients, totalVisits, newPatientsThisMonth };
+}
+
+
+// --- Backup & Restore ---
+export async function getAllData() {
+    await simulateDelay();
+    return { patients, visits, attachments };
+}
+
+export async function restoreAllData(data: { patients: Patient[], visits: Visit[], attachments: Attachment[] }) {
+    await simulateDelay();
+    patients = data.patients || [];
+    visits = data.visits || [];
+    attachments = data.attachments || [];
 }

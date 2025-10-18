@@ -29,7 +29,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 const navItems = [
-  { href: '/dashboard', icon: Home, label: 'لوحة التحكم' },
+  { href: '/dashboard', icon: Home, label: 'لوحة التحكم', exact: true },
   { href: '/dashboard/patients', icon: Users, label: 'المرضى' },
   { href: '/dashboard/backup', icon: HardDriveDownload, label: 'النسخ الاحتياطي' },
 ];
@@ -40,6 +40,14 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+
+  const getActiveLabel = () => {
+    const activeItem = navItems.find(item => {
+      if (item.exact) return pathname === item.href;
+      return pathname.startsWith(item.href);
+    });
+    return activeItem?.label || 'لوحة التحكم';
+  };
 
   return (
     <SidebarProvider>
@@ -53,7 +61,7 @@ export default function DashboardLayout({
               <SidebarMenuItem key={item.href}>
                 <Link href={item.href}>
                   <SidebarMenuButton
-                    isActive={pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href))}
+                    isActive={item.exact ? pathname === item.href : pathname.startsWith(item.href)}
                     tooltip={item.label}
                   >
                     <item.icon />
@@ -102,7 +110,7 @@ export default function DashboardLayout({
                 <PanelRight />
             </SidebarTrigger>
             <h2 className="text-lg font-semibold">
-                {navItems.find(item => pathname.startsWith(item.href))?.label || 'لوحة التحكم'}
+                {getActiveLabel()}
             </h2>
         </header>
         <main className="flex-1 overflow-auto p-4 sm:p-6">{children}</main>

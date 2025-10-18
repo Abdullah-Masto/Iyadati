@@ -75,23 +75,35 @@
   /* Tiptap editor styles */
   .prose {
     h1, h2, h3, h4, h5, h6 {
-      @apply my-4 font-headline;
+      @apply my-4 font-headline text-foreground;
     }
 
     p {
-      @apply my-2;
+      @apply my-2 text-foreground;
     }
 
     ul, ol {
       @apply my-4 ml-6;
     }
     
+    li {
+      @apply text-foreground;
+    }
+
     li > p {
       @apply my-0;
     }
 
+    strong {
+      @apply text-foreground;
+    }
+    
+    em {
+      @apply text-foreground;
+    }
+
     img {
-      @apply rounded-md my-4;
+      @apply rounded-md my-4 max-w-full h-auto;
     }
 
     blockquote {
