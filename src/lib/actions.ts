@@ -55,7 +55,16 @@ const VisitSchema = z.object({
 });
 
 export async function createVisit(formData: FormData) {
-    const validatedFields = VisitSchema.safeParse(Object.fromEntries(formData.entries()));
+    const validatedFields = VisitSchema.safeParse({
+        patientId: formData.get('patientId'),
+        visitDate: formData.get('visitDate'),
+        clinicalExamination: formData.get('clinicalExamination'),
+        labExamination: formData.get('labExamination'),
+        radiologyExamination: formData.get('radiologyExamination'),
+        diagnosis: formData.get('diagnosis'),
+        medications: formData.get('medications'),
+        medicationHistory: formData.get('medicationHistory'),
+    });
 
     if (!validatedFields.success) {
         return {
@@ -82,7 +91,11 @@ const AttachmentSchema = z.object({
 });
 
 export async function createAttachment(formData: FormData) {
-    const validatedFields = AttachmentSchema.safeParse(Object.fromEntries(formData.entries()));
+    const validatedFields = AttachmentSchema.safeParse({
+      patientId: formData.get("patientId"),
+      fileName: formData.get("fileName"),
+      fileContent: formData.get("fileContent"),
+    });
 
     if (!validatedFields.success) {
         return {
