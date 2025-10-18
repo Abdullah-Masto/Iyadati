@@ -13,7 +13,7 @@ export default function BackupPage() {
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [isRestoring, setIsRestoring] = React.useState(false);
 
-  const handleBackup = async ().
+  const handleBackup = async () => {
     toast({ title: 'جاري إنشاء النسخة الاحتياطية...', description: 'قد يستغرق هذا بعض الوقت.' });
     const result = await downloadBackup();
 
