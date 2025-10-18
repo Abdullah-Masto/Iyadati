@@ -5,7 +5,7 @@ import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import { Bold, Italic, Strikethrough, List, ListOrdered, Image as ImageIcon, Heading2, Heading3 } from 'lucide-react';
 import { Toggle } from './toggle';
 import { cn } from '@/lib/utils';
@@ -18,16 +18,29 @@ interface RichTextEditorProps {
 }
 
 const EditorToolbar = ({ editor }: { editor: any }) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   if (!editor) {
     return null;
   }
 
-  const addImage = useCallback(() => {
-    const url = window.prompt('أدخل رابط الصورة:');
-    if (url) {
-      editor.chain().focus().setImage({ src: url }).run();
+  const handleFileChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file && editor) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const src = e.target?.result as string;
+        if (src) {
+          editor.chain().focus().setImage({ src }).run();
+        }
+      };
+      reader.readAsDataURL(file);
     }
   }, [editor]);
+  
+  const addImage = useCallback(() => {
+    fileInputRef.current?.click();
+  }, []);
 
   return (
     <div className="border border-input rounded-t-md p-1 flex items-center gap-1 flex-wrap bg-background">
@@ -88,7 +101,14 @@ const EditorToolbar = ({ editor }: { editor: any }) => {
       </Toggle>
 
       <div className="w-[1px] h-6 bg-border mx-1" />
-
+      
+      <input
+        type="file"
+        ref={fileInputRef}
+        onChange={handleFileChange}
+        className="hidden"
+        accept="image/*"
+      />
       <Button size="sm" variant="ghost" onClick={addImage} type="button">
         <ImageIcon className="h-4 w-4" />
       </Button>
@@ -106,7 +126,7 @@ export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorP
       Image.configure({
         inline: false,
         HTMLAttributes: {
-          class: 'rounded-md my-2',
+          class: 'rounded-md my-2 max-w-full h-auto',
         },
       }),
       Placeholder.configure({

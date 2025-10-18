@@ -83,11 +83,19 @@
     }
 
     ul, ol {
-      @apply my-4 ml-6;
+      @apply my-4 mr-6 pl-0;
+    }
+
+    ul {
+        @apply list-disc;
+    }
+    
+    ol {
+        @apply list-decimal;
     }
     
     li {
-      @apply text-foreground;
+      @apply text-foreground my-1;
     }
 
     li > p {
