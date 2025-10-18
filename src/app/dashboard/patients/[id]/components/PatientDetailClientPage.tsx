@@ -234,13 +234,12 @@ export default function PatientDetailClientPage({
   };
 
   async function onVisitSubmit(data: VisitFormValues) {
-    const formData = new FormData();
-    formData.append('patientId', patient.id);
-    Object.entries(data).forEach(([key, value]) => {
-        formData.append(key, value || '');
-    });
-
-    const result = await createVisit(formData);
+    const visitData = {
+      patientId: patient.id,
+      ...data,
+    };
+    
+    const result = await createVisit(visitData);
     if (result?.message) {
       toast({
         title: 'إضافة زيارة جديدة',

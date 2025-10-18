@@ -9,6 +9,7 @@ import {
   getAllData,
   restoreAllData,
 } from './data';
+import type { Visit } from './definitions';
 
 const PatientSchema = z.object({
   fullName: z.string().min(3, { message: "الاسم الكامل مطلوب." }),
@@ -54,17 +55,8 @@ const VisitSchema = z.object({
     medicationHistory: z.string().optional(),
 });
 
-export async function createVisit(formData: FormData) {
-    const validatedFields = VisitSchema.safeParse({
-        patientId: formData.get('patientId'),
-        visitDate: formData.get('visitDate'),
-        clinicalExamination: formData.get('clinicalExamination'),
-        labExamination: formData.get('labExamination'),
-        radiologyExamination: formData.get('radiologyExamination'),
-        diagnosis: formData.get('diagnosis'),
-        medications: formData.get('medications'),
-        medicationHistory: formData.get('medicationHistory'),
-    });
+export async function createVisit(data: Omit<Visit, 'id' | 'createdAt'>) {
+    const validatedFields = VisitSchema.safeParse(data);
 
     if (!validatedFields.success) {
         return {
