@@ -41,6 +41,22 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const [doctorName, setDoctorName] = React.useState('الطبيب');
+  const [specialty, setSpecialty] = React.useState('التخصص');
+
+  React.useEffect(() => {
+    try {
+      const savedProfile = localStorage.getItem('clinicProfile');
+      if (savedProfile) {
+        const profile = JSON.parse(savedProfile);
+        setDoctorName(profile.doctorName || 'الطبيب');
+        setSpecialty(profile.specialty || 'التخصص');
+      }
+    } catch (error) {
+      console.error("Failed to load clinic profile from localStorage", error);
+    }
+  }, []);
+
 
   const getActiveLabel = () => {
     const activeItem = navItems.find(item => {
@@ -79,12 +95,12 @@ export default function DashboardLayout({
               <Button variant="ghost" className="h-auto w-full justify-start p-2">
                  <div className="flex items-center gap-2 w-full">
                     <Avatar className="h-8 w-8">
-                      <AvatarImage src="https://picsum.photos/seed/doc/100/100" alt="Dr. Name" />
-                      <AvatarFallback>د</AvatarFallback>
+                      <AvatarImage src={`https://picsum.photos/seed/${doctorName}/100/100`} alt={doctorName} />
+                      <AvatarFallback>{doctorName.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div className="text-right group-data-[collapsible=icon]:hidden">
-                      <p className="text-sm font-medium">د. عبدالله</p>
-                      <p className="text-xs text-muted-foreground">طبيب عام</p>
+                      <p className="text-sm font-medium">{doctorName}</p>
+                      <p className="text-xs text-muted-foreground">{specialty}</p>
                     </div>
                  </div>
               </Button>

@@ -138,7 +138,18 @@ export default function PatientDetailClientPage({
   const [isAddingVisit, setIsAddingVisit] = React.useState(false);
   const [attachmentFormKey, setAttachmentFormKey] = React.useState(Date.now());
   const [isPrinting, setIsPrinting] = React.useState(false);
+  const [clinicProfile, setClinicProfile] = React.useState({ clinicName: 'عيادتي', doctorName: 'الطبيب', specialty: 'التخصص' });
 
+  React.useEffect(() => {
+    try {
+      const savedProfile = localStorage.getItem('clinicProfile');
+      if (savedProfile) {
+        setClinicProfile(JSON.parse(savedProfile));
+      }
+    } catch (error) {
+      console.error("Failed to load clinic profile from localStorage", error);
+    }
+  }, []);
 
   const visitForm = useForm<VisitFormValues>({
     resolver: zodResolver(VisitSchema),
@@ -171,11 +182,17 @@ export default function PatientDetailClientPage({
     printContent.classList.add('print-block');
 
     try {
+        // Allow images to load
+        await new Promise(resolve => setTimeout(resolve, 500));
+
         const canvas = await html2canvas(printContent, {
-            scale: 2, // Higher scale for better quality
+            scale: 2,
             useCORS: true,
             allowTaint: true,
             logging: false,
+            onclone: (document) => {
+              // This might be needed if images are not loading from cross-origin sources
+            }
         });
 
         const imgData = canvas.toDataURL('image/png');
@@ -184,27 +201,9 @@ export default function PatientDetailClientPage({
             unit: 'pt',
             format: 'a4',
         });
-
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = pdf.internal.pageSize.getHeight();
-        const canvasWidth = canvas.width;
-        const canvasHeight = canvas.height;
-        const ratio = canvasWidth / canvasHeight;
-        const imgWidth = pdfWidth - 80; // with margin
-        const imgHeight = imgWidth / ratio;
-
-        let position = 0;
-        let heightLeft = imgHeight;
-
-        pdf.addImage(imgData, 'PNG', 40, 40, imgWidth, imgHeight);
-        heightLeft -= pdfHeight;
-
-        while (heightLeft > 0) {
-            position = heightLeft - imgHeight;
-            pdf.addPage();
-            pdf.addImage(imgData, 'PNG', 40, position - 40, imgWidth, imgHeight);
-            heightLeft -= pdfHeight;
-        }
+        
+        pdf.internal.pageSize.setHeight(canvas.height * pdf.internal.pageSize.getWidth() / canvas.width);
+        pdf.addImage(imgData, 'PNG', 0, 0, pdf.internal.pageSize.getWidth(), pdf.internal.pageSize.getHeight());
 
         pdf.save(`report-${patient.fullName}-${new Date().toISOString().split('T')[0]}.pdf`);
         toast({ title: 'نجاح', description: 'تم إنشاء ملف PDF بنجاح.' });
@@ -475,10 +474,15 @@ export default function PatientDetailClientPage({
     </div>
 
     {/* This is the hidden printable version */}
-    <div id="print-container" className="hidden">
-        <div id="print-header">
-            <h1 className="font-headline text-center text-2xl font-bold mb-4">تقرير المريض</h1>
-            <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm mb-4">
+    <div id="print-container" className="hidden bg-white text-black p-8" style={{ fontFamily: 'Tajawal, sans-serif' }}>
+        <div id="print-header" className="text-center mb-8">
+            <h1 className="font-headline text-3xl font-bold mb-2">{clinicProfile.clinicName}</h1>
+            <p className="text-lg">{clinicProfile.doctorName} - {clinicProfile.specialty}</p>
+        </div>
+        <hr className="my-6 border-gray-300" />
+        <div id="print-patient-info" className="mb-6">
+            <h2 className="font-headline text-2xl font-bold mb-4 border-b-2 border-gray-300 pb-2">بيانات المريض</h2>
+            <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-base">
                 <p><strong>اسم المريض:</strong> {patient.fullName}</p>
                 <p><strong>العمر:</strong> {age} سنة</p>
                 <p><strong>تاريخ الميلاد:</strong> {format(new Date(patient.birthDate), 'd MMMM yyyy', { locale: ar })}</p>
@@ -487,19 +491,19 @@ export default function PatientDetailClientPage({
                 <p><strong>العنوان:</strong> {patient.address || 'لا يوجد'}</p>
             </div>
         </div>
-        <hr className="my-4" />
+        <hr className="my-6 border-gray-300" />
         <div id="print-visits">
-            <h2 className="font-headline text-xl font-bold my-4">تاريخ الزيارات والفحوصات</h2>
+            <h2 className="font-headline text-2xl font-bold my-4 border-b-2 border-gray-300 pb-2">تاريخ الزيارات والفحوصات</h2>
             {(initialVisits || []).map(visit => (
-                <div key={visit.id} className="mb-6 visit-print-item">
-                    <h3 className="font-bold text-base mb-2 border-b pb-1">
+                <div key={visit.id} className="mb-8 visit-print-item" style={{ pageBreakInside: 'avoid' }}>
+                    <h3 className="font-bold text-lg mb-3 border-b border-gray-200 pb-2">
                         تاريخ الزيارة: {format(new Date(visit.visitDate), 'eeee, d MMMM yyyy', { locale: ar })}
                     </h3>
                     <div className="space-y-4">
                         {visitSections.map(section => (
                             visit[section.name] && (
                             <div key={section.name}>
-                                <h4 className="font-bold flex items-center gap-2 mb-1"><section.icon className="h-4 w-4" />{section.label}</h4>
+                                <h4 className="font-bold flex items-center gap-2 mb-1 text-md"><section.icon className="h-4 w-4" />{section.label}</h4>
                                 <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: visit[section.name]! }} />
                             </div>
                             )
