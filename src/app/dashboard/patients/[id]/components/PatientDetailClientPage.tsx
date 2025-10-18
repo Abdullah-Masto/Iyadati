@@ -166,7 +166,15 @@ export default function PatientDetailClientPage({
       });
     }
     if (!result.errors) {
-      visitForm.reset();
+      visitForm.reset({ 
+        visitDate: new Date().toISOString().split('T')[0],
+        clinicalExamination: '',
+        labExamination: '',
+        radiologyExamination: '',
+        diagnosis: '',
+        medications: '',
+        medicationHistory: '',
+      });
       setIsAddingVisit(false);
     }
   }
@@ -177,6 +185,7 @@ export default function PatientDetailClientPage({
     formData.append('patientId', patient.id);
     formData.append('fileName', file.name);
     
+    // In a real app, you'd handle file upload here and pass the file object
     const result = await createAttachment(formData);
 
     if (result?.message) {
@@ -404,3 +413,5 @@ export default function PatientDetailClientPage({
     </div>
   );
 }
+
+    
