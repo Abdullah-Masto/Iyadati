@@ -1,12 +1,13 @@
 'use client';
 
 import * as React from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { format } from 'date-fns';
 import { ar } from 'date-fns/locale';
-import { CalendarIcon, FileIcon, Paperclip, PlusCircle, Printer, Upload, Stethoscope, FlaskConical, BookImage, Pill, ScrollText } from 'lucide-react';
+import { CalendarIcon, FileIcon, Paperclip, PlusCircle, Printer, Upload, Stethoscope, FlaskConical, BookImage, Pill, ScrollText, History } from 'lucide-react';
+import dynamic from 'next/dynamic';
 
 import type { Patient, Visit, Attachment } from '@/lib/definitions';
 import { useToast } from '@/hooks/use-toast';
@@ -15,12 +16,15 @@ import { createVisit, createAttachment } from '@/lib/actions';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
+import 'react-quill/dist/quill.snow.css';
+
+const ReactQuill = dynamic(() => import('react-quill'), { ssr: false });
 
 const VisitSchema = z.object({
   visitDate: z.string().min(1, 'تاريخ الفحص مطلوب'),
@@ -33,12 +37,83 @@ const VisitSchema = z.object({
 });
 type VisitFormValues = z.infer<typeof VisitSchema>;
 
-
 const AttachmentSchema = z.object({
   file: z.any().refine((files) => files?.length === 1, 'الملف مطلوب.'),
   fileName: z.string().optional(),
 });
 type AttachmentFormValues = z.infer<typeof AttachmentSchema>;
+
+const visitSections = [
+    { name: 'clinicalExamination', label: 'الفحص السريري', icon: Stethoscope },
+    { name: 'labExamination', label: 'الفحص المخبري', icon: FlaskConical },
+    { name: 'radiologyExamination', label: 'الفحص الشعاعي', icon: BookImage },
+    { name: 'diagnosis', label: 'التشخيص', icon: Stethoscope },
+    { name: 'medications', label: 'الأدوية', icon: Pill },
+    { name: 'medicationHistory', label: 'تاريخ الأدوية', icon: ScrollText },
+] as const;
+
+type SectionName = typeof visitSections[number]['name'];
+
+
+function PatientHistoryTab({ visits }: { visits: Visit[] }) {
+  const [selectedSection, setSelectedSection] = React.useState<SectionName>('clinicalExamination');
+
+  const filteredVisits = visits
+    .filter(visit => visit[selectedSection])
+    .sort((a, b) => new Date(b.visitDate).getTime() - new Date(a.visitDate).getTime());
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>استعراض تاريخ المريض</CardTitle>
+        <CardDescription>اختر قسماً لعرض جميع الإدخالات السابقة المتعلقة به.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <Select onValueChange={(value: SectionName) => setSelectedSection(value)} defaultValue={selectedSection}>
+          <SelectTrigger>
+            <SelectValue placeholder="اختر قسماً..." />
+          </SelectTrigger>
+          <SelectContent>
+            {visitSections.map(section => (
+              <SelectItem key={section.name} value={section.name}>
+                <div className="flex items-center gap-2">
+                  <section.icon className="h-4 w-4" />
+                  {section.label}
+                </div>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <div className="mt-4 space-y-4">
+          {filteredVisits.length > 0 ? (
+            filteredVisits.map(visit => (
+              <Card key={visit.id} className="bg-muted/50">
+                <CardHeader>
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <CalendarIcon className="h-4 w-4" />
+                    {format(new Date(visit.visitDate), 'eeee, d MMMM yyyy', { locale: ar })}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div 
+                    className="prose prose-sm max-w-none prose-p:my-1" 
+                    dangerouslySetInnerHTML={{ __html: visit[selectedSection]! }} 
+                  />
+                </CardContent>
+              </Card>
+            ))
+          ) : (
+            <p className="text-muted-foreground text-center py-4">
+              لا توجد إدخالات لهذا القسم.
+            </p>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 
 export default function PatientDetailClientPage({
   patient,
@@ -72,7 +147,6 @@ export default function PatientDetailClientPage({
   });
   
   const handlePrint = () => {
-    // A more sophisticated print implementation might be needed
     window.print();
   };
 
@@ -94,7 +168,6 @@ export default function PatientDetailClientPage({
     if (!result.errors) {
       visitForm.reset();
       setIsAddingVisit(false);
-      // NOTE: For a real app, we would re-fetch or optimistically update the UI
     }
   }
 
@@ -103,9 +176,7 @@ export default function PatientDetailClientPage({
     const formData = new FormData();
     formData.append('patientId', patient.id);
     formData.append('fileName', file.name);
-    // In a real app, you'd handle file upload to a storage service here.
-    // For this mock, we're just recording the file name.
-
+    
     const result = await createAttachment(formData);
 
     if (result?.message) {
@@ -116,20 +187,22 @@ export default function PatientDetailClientPage({
       });
     }
     attachmentForm.reset();
-    setAttachmentFormKey(Date.now()); // Reset file input
-     // NOTE: For a real app, we would re-fetch or optimistically update the UI
+    setAttachmentFormKey(Date.now());
   }
   
   const age = new Date().getFullYear() - new Date(patient.birthDate).getFullYear();
 
-  const visitSections = [
-    { name: 'clinicalExamination', label: 'الفحص السريري', icon: Stethoscope },
-    { name: 'labExamination', label: 'الفحص المخبري', icon: FlaskConical },
-    { name: 'radiologyExamination', label: 'الفحص الشعاعي', icon: BookImage },
-    { name: 'diagnosis', label: 'التشخيص', icon: Stethoscope },
-    { name: 'medications', label: 'الأدوية', icon: Pill },
-    { name: 'medicationHistory', label: 'تاريخ الأدوية', icon: ScrollText },
-  ] as const;
+  const quillModules = {
+    toolbar: [
+      [{ 'header': [1, 2, 3, false] }],
+      ['bold', 'italic', 'underline', 'strike'],
+      [{'list': 'ordered'}, {'list': 'bullet'}, {'indent': '-1'}, {'indent': '+1'}],
+      ['link', 'image'],
+      [{ 'direction': 'rtl' }],
+      [{ 'align': [] }],
+      ['clean']
+    ],
+  };
 
   return (
     <div className="space-y-6" id="print-area">
@@ -152,8 +225,9 @@ export default function PatientDetailClientPage({
       </Card>
       
       <Tabs defaultValue="notes" className="no-print">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="notes"><Stethoscope className="ml-2 h-4 w-4" />الملاحظات الطبية</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="notes"><Stethoscope className="ml-2 h-4 w-4" />الزيارات</TabsTrigger>
+          <TabsTrigger value="history"><History className="ml-2 h-4 w-4" />تاريخ المريض</TabsTrigger>
           <TabsTrigger value="attachments"><Paperclip className="ml-2 h-4 w-4" />المرفقات</TabsTrigger>
         </TabsList>
         
@@ -200,7 +274,19 @@ export default function PatientDetailClientPage({
                                   {section.label}
                                 </FormLabel>
                                 <FormControl>
-                                  <Textarea placeholder={`ادخل ${section.label}...`} rows={3} {...field} />
+                                  <Controller
+                                      control={visitForm.control}
+                                      name={section.name}
+                                      render={({ field }) => (
+                                          <ReactQuill
+                                              theme="snow"
+                                              value={field.value}
+                                              onChange={field.onChange}
+                                              modules={quillModules}
+                                              className="bg-white"
+                                          />
+                                      )}
+                                  />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -241,7 +327,7 @@ export default function PatientDetailClientPage({
                               visit[section.name] && (
                                 <div key={section.name}>
                                   <h4 className="font-bold flex items-center gap-2 mb-2"><section.icon className="h-4 w-4" />{section.label}</h4>
-                                  <div className="prose prose-sm max-w-none prose-p:my-1" dangerouslySetInnerHTML={{ __html: visit[section.name]!.replace(/\n/g, '<br />') }} />
+                                  <div className="prose prose-sm max-w-none prose-p:my-1 ql-editor" dangerouslySetInnerHTML={{ __html: visit[section.name]! }} />
                                 </div>
                               )
                             ))}
@@ -255,6 +341,10 @@ export default function PatientDetailClientPage({
                 <p className="text-muted-foreground">لا توجد زيارات مسجلة لهذا المريض.</p>
               )}
             </div>
+        </TabsContent>
+
+        <TabsContent value="history">
+          <PatientHistoryTab visits={initialVisits} />
         </TabsContent>
         
         <TabsContent value="attachments">
@@ -296,8 +386,7 @@ export default function PatientDetailClientPage({
                             <li key={attachment.id} className="flex items-center justify-between p-3">
                                 <div className="flex items-center gap-3">
                                     <FileIcon className="h-5 w-5 text-muted-foreground" />
-                                    {/* In a real app, this would be a link to the file */}
-                                    <a href="#" className="font-medium hover:underline" title={attachment.fileName}>{attachment.fileName}</a>
+                                    <a href={attachment.url} target="_blank" rel="noopener noreferrer" className="font-medium hover:underline" title={attachment.fileName}>{attachment.fileName}</a>
                                 </div>
                                 <Badge variant="outline">{format(new Date(attachment.createdAt), 'd MMM yyyy', { locale: ar })}</Badge>
                             </li>
@@ -310,9 +399,7 @@ export default function PatientDetailClientPage({
         </TabsContent>
       </Tabs>
       
-      {/* This is the hidden printable version - needs more work for a real app */}
       <div id="print-container" className="hidden">
-        {/* Content for printing will be populated dynamically via JS */}
       </div>
     </div>
   );

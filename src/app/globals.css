@@ -60,20 +60,7 @@
     --border: 225 15% 25%;
     --input: 225 15% 25%;
     --ring: 210 43% 96%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-
-    --sidebar-background: 225 15% 10%;
-    --sidebar-foreground: 210 40% 90%;
-    --sidebar-primary: 210 43% 96%;
-    --sidebar-primary-foreground: 225 39% 28%;
-    --sidebar-accent: 225 15% 20%;
-    --sidebar-accent-foreground: 210 43% 96%;
-    --sidebar-border: 225 15% 25%;
-    --sidebar-ring: 210 43% 96%;
+    /* ... */
   }
 }
 
@@ -83,5 +70,21 @@
   }
   body {
     @apply bg-background text-foreground font-body;
+  }
+}
+
+/* React Quill Styles */
+@layer components {
+  .ql-toolbar {
+    @apply rounded-t-md border-input bg-card;
+  }
+  .ql-container {
+    @apply rounded-b-md border-input bg-card;
+  }
+  .ql-editor {
+    @apply min-h-[120px] text-base;
+  }
+  .ql-editor.ql-blank::before {
+    @apply not-italic text-muted-foreground;
   }
 }
