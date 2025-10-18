@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { format } from 'date-fns';
@@ -283,13 +283,14 @@ export default function PatientDetailClientPage({
                                   {section.label}
                                 </FormLabel>
                                 <FormControl>
-                                  <ReactQuill
-                                      theme="snow"
-                                      value={field.value}
-                                      onChange={field.onChange}
-                                      modules={quillModules}
-                                      className="bg-white"
-                                  />
+                                  <div className="bg-white">
+                                    <ReactQuill
+                                        theme="snow"
+                                        value={field.value}
+                                        onChange={field.onChange}
+                                        modules={quillModules}
+                                    />
+                                  </div>
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
