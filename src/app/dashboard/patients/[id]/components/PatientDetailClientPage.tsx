@@ -374,7 +374,7 @@ export default function PatientDetailClientPage({
                             />
                             <Button type="submit" disabled={attachmentForm.formState.isSubmitting} className="w-full sm:w-auto">
                                 <Upload className="ml-2 h-4 w-4" />
-                                {attachmentForm.state.isSubmitting ? 'جاري الرفع...' : 'رفع الملف'}
+                                {attachmentForm.formState.isSubmitting ? 'جاري الرفع...' : 'رفع الملف'}
                             </Button>
                         </form>
                     </Form>
