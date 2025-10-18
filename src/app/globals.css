@@ -99,7 +99,7 @@
 
     ul, ol {
       @apply my-4;
-      padding-right: 2rem;
+      padding-right: 2.5rem;
     }
 
     ul {
