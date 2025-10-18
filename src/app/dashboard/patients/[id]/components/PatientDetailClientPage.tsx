@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import dynamic from 'next/dynamic';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -21,7 +22,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-
 
 const VisitSchema = z.object({
   visitDate: z.string().min(1, 'تاريخ الفحص مطلوب'),
@@ -55,7 +55,7 @@ type SectionName = typeof visitSections[number]['name'];
 function PatientHistoryTab({ visits }: { visits: Visit[] }) {
   const [selectedSection, setSelectedSection] = React.useState<SectionName>('clinicalExamination');
 
-  const filteredVisits = visits
+  const filteredVisits = (visits || [])
     .filter(visit => visit[selectedSection])
     .sort((a, b) => new Date(b.visitDate).getTime() - new Date(a.visitDate).getTime());
 
@@ -95,7 +95,7 @@ function PatientHistoryTab({ visits }: { visits: Visit[] }) {
                 <CardContent>
                   <div 
                     className="prose prose-sm max-w-none prose-p:my-1" 
-                    dangerouslySetInnerHTML={{ __html: visit[selectedSection]!.replace(/\n/g, '<br />') }} 
+                    dangerouslySetInnerHTML={{ __html: visit[selectedSection]?.replace(/\n/g, '<br />') || '' }} 
                   />
                 </CardContent>
               </Card>
@@ -177,6 +177,10 @@ export default function PatientDetailClientPage({
   }
 
   async function onAttachmentSubmit(data: AttachmentFormValues) {
+    if (!data.file || data.file.length === 0) {
+      toast({ title: 'خطأ', description: 'الرجاء اختيار ملف أولاً.', variant: 'destructive' });
+      return;
+    }
     const file = data.file[0];
     const formData = new FormData();
     formData.append('patientId', patient.id);
@@ -196,6 +200,10 @@ export default function PatientDetailClientPage({
     setAttachmentFormKey(Date.now());
   }
   
+  if (!patient) {
+    return <div>جار تحميل المريض...</div>;
+  }
+
   const age = new Date().getFullYear() - new Date(patient.birthDate).getFullYear();
 
 
@@ -269,7 +277,7 @@ export default function PatientDetailClientPage({
                                             {section.label}
                                         </FormLabel>
                                         <FormControl>
-                                            <Textarea {...field} rows={5} />
+                                            <Textarea {...field} rows={5} value={field.value || ''}/>
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -293,7 +301,7 @@ export default function PatientDetailClientPage({
 
             <div className="mt-6 space-y-4" id="print-notes">
               <h3 className="text-lg font-semibold">تاريخ الزيارات</h3>
-              {initialVisits.length > 0 ? (
+              {(initialVisits || []).length > 0 ? (
                 <Accordion type="single" collapsible className="w-full">
                   {initialVisits.map((visit) => (
                     <AccordionItem value={visit.id} key={visit.id}>
@@ -363,7 +371,7 @@ export default function PatientDetailClientPage({
 
             <div className="mt-6 space-y-2" id="print-attachments">
                 <h3 className="text-lg font-semibold">الملفات المرفقة</h3>
-                {initialAttachments.length > 0 ? (
+                {(initialAttachments || []).length > 0 ? (
                     <ul className="divide-y divide-border rounded-md border">
                         {initialAttachments.map((attachment) => (
                             <li key={attachment.id} className="flex items-center justify-between p-3">

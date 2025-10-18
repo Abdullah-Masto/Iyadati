@@ -4,7 +4,13 @@ import PatientDetailClientPage from './components/PatientDetailClientPage';
 import { Suspense } from 'react';
 import Loading from './loading';
 
-export default async function PatientDetailPage({ params }: { params: { id: string } }) {
+// Helper function to resolve promises from props
+async function resolveProps(props: { params: { id: string } } | Promise<{ params: { id: string } }>) {
+    return await props;
+}
+
+export default async function PatientDetailPage(props: { params: { id: string } }) {
+  const { params } = await resolveProps(props);
   const id = params.id;
   
   // Fetching in parallel
@@ -18,12 +24,15 @@ export default async function PatientDetailPage({ params }: { params: { id: stri
     notFound();
   }
 
+  const visits = await visitsPromise;
+  const attachments = await attachmentsPromise;
+
   return (
     <Suspense fallback={<Loading />}>
       <PatientDetailClientPage 
         patient={patient} 
-        initialVisits={await visitsPromise}
-        initialAttachments={await attachmentsPromise}
+        initialVisits={visits}
+        initialAttachments={attachments}
       />
     </Suspense>
   );
