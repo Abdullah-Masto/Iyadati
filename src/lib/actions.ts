@@ -78,6 +78,7 @@ export async function createVisit(formData: FormData) {
 const AttachmentSchema = z.object({
     patientId: z.string(),
     fileName: z.string().min(1, { message: "اسم الملف مطلوب." }),
+    fileContent: z.string().min(1, { message: "محتوى الملف مطلوب." }),
 });
 
 export async function createAttachment(formData: FormData) {
@@ -94,7 +95,7 @@ export async function createAttachment(formData: FormData) {
         await dbCreateAttachment({
             patientId: validatedFields.data.patientId,
             fileName: validatedFields.data.fileName,
-            url: `/path/to/attachments/${validatedFields.data.fileName}`, // Placeholder URL
+            fileContent: validatedFields.data.fileContent,
         });
         revalidatePath(`/dashboard/patients/${validatedFields.data.patientId}`);
         return { message: "تم رفع المرفق بنجاح." };
@@ -124,7 +125,7 @@ export async function restoreBackup(data: any) {
             throw new Error('ملف النسخة الاحتياطية غير صالح أو تالف.');
         }
         await restoreAllData(data);
-        revalidatePath('/', 'layout');
+        revalidatePath('/dashboard', 'layout');
         return { success: true };
     } catch (error) {
         const message = error instanceof Error ? error.message : 'فشلت عملية الاستعادة.';

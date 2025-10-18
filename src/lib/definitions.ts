@@ -24,6 +24,6 @@ export type Attachment = {
   id: string;
   patientId: string;
   fileName: string;
-  url: string; // URL to the stored file
+  fileContent: string; // Base64 Data URI
   createdAt: string;
 };

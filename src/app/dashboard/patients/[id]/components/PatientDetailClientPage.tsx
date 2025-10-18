@@ -49,7 +49,6 @@ type VisitFormValues = z.infer<typeof VisitSchema>;
 
 const AttachmentSchema = z.object({
   file: z.any().refine((files) => files?.length === 1, 'الملف مطلوب.'),
-  fileName: z.string().optional(),
 });
 type AttachmentFormValues = z.infer<typeof AttachmentSchema>;
 
@@ -63,6 +62,16 @@ const visitSections = [
 ] as const;
 
 type SectionName = typeof visitSections[number]['name'];
+
+// Helper function to convert file to base64
+const fileToBase64 = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = error => reject(error);
+  });
+};
 
 
 function PatientHistoryTab({ visits }: { visits: Visit[] }) {
@@ -259,22 +268,32 @@ export default function PatientDetailClientPage({
       return;
     }
     const file = data.file[0];
-    const formData = new FormData();
-    formData.append('patientId', patient.id);
-    formData.append('fileName', file.name);
-    
-    // In a real app, you'd handle file upload here and pass the file object
-    const result = await createAttachment(formData);
 
-    if (result?.message) {
-      toast({
-        title: 'إضافة مرفق',
-        description: result.message,
-        variant: 'default',
-      });
+    try {
+        const fileContent = await fileToBase64(file);
+        
+        const formData = new FormData();
+        formData.append('patientId', patient.id);
+        formData.append('fileName', file.name);
+        formData.append('fileContent', fileContent);
+        
+        const result = await createAttachment(formData);
+
+        if (result.errors) {
+            throw new Error(result.message || 'فشل رفع الملف.');
+        }
+
+        toast({
+            title: 'إضافة مرفق',
+            description: result.message,
+            variant: 'default',
+        });
+        attachmentForm.reset();
+        setAttachmentFormKey(Date.now());
+    } catch(error) {
+        const message = error instanceof Error ? error.message : 'حدث خطأ غير متوقع.';
+        toast({ title: 'خطأ', description: message, variant: 'destructive' });
     }
-    attachmentForm.reset();
-    setAttachmentFormKey(Date.now());
   }
   
   if (!patient) {
@@ -459,7 +478,7 @@ export default function PatientDetailClientPage({
                             <li key={attachment.id} className="flex items-center justify-between p-3">
                                 <div className="flex items-center gap-3">
                                     <FileIcon className="h-5 w-5 text-muted-foreground" />
-                                    <a href={attachment.url} target="_blank" rel="noopener noreferrer" className="font-medium hover:underline" title={attachment.fileName}>{attachment.fileName}</a>
+                                    <a href={attachment.fileContent} download={attachment.fileName} className="font-medium hover:underline" title={attachment.fileName}>{attachment.fileName}</a>
                                 </div>
                                 <Badge variant="outline">{format(new Date(attachment.createdAt), 'd MMM yyyy', { locale: ar })}</Badge>
                             </li>

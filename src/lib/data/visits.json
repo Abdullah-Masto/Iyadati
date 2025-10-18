@@ -9,7 +9,7 @@
     "diagnosis": "<h2>صداع نصفي مع هالة بصرية.</h2>",
     "medications": "<ul><li>Sumatriptan 50mg عند اللزوم.</li></ul>",
     "medicationHistory": "<p>لا يوجد تاريخ مرضي مهم.</p>",
-    "createdAt": "2024-01-01T12:00:00.000Z"
+    "createdAt": "2025-10-18T21:34:15.723Z"
   },
   {
     "id": "v2",
@@ -21,6 +21,54 @@
     "diagnosis": "<h3>التهاب بلعوم فيروسي.</h3>",
     "medications": "<ol><li>مسكنات</li><li>مشروبات دافئة</li></ol>",
     "medicationHistory": "<p>حساسية من <strong>البنسلين</strong>.</p>",
-    "createdAt": "2024-01-01T12:00:00.000Z"
+    "createdAt": "2025-10-18T21:34:15.723Z"
+  },
+  {
+    "id": "v3",
+    "patientId": "3",
+    "visitDate": "2024-01-12",
+    "clinicalExamination": "<p>المريض يشتكي من ألم أسفل الظهر منذ أسبوع.</p>",
+    "labExamination": "<p>تحليل بول لاستبعاد التهابات الكلى.</p>",
+    "radiologyExamination": "<img src=\"https://picsum.photos/seed/spine/400/200\" alt=\"spine-xray\" />",
+    "diagnosis": "<h4>شد عضلي في الفقرات القطنية.</h4>",
+    "medications": "<ul><li>مرخي عضلات</li><li>مسكن خفيف</li></ul>",
+    "medicationHistory": "<p>ارتفاع بسيط في ضغط الدم.</p>",
+    "createdAt": "2024-01-12T09:15:00.000Z"
+  },
+  {
+    "id": "v4",
+    "patientId": "4",
+    "visitDate": "2024-03-05",
+    "clinicalExamination": "<p>المريضة تشكو من دوار وعدم اتزان.</p>",
+    "labExamination": "<p>تحاليل دم وسكر، النتائج طبيعية.</p>",
+    "radiologyExamination": "<p>تصوير بالرنين للمخ قيد الدراسة.</p>",
+    "diagnosis": "<h3>دوار وضعف في الأذن الداخلية.</h3>",
+    "medications": "<ul><li>Betaserc 16mg مرتين يوميًا</li></ul>",
+    "medicationHistory": "<p>لا يوجد أمراض مزمنة.</p>",
+    "createdAt": "2024-03-05T11:45:00.000Z"
+  },
+  {
+    "id": "v5",
+    "patientId": "5",
+    "visitDate": "2024-06-19",
+    "clinicalExamination": "<p>المريض يعاني من سعال مزمن وضيق في التنفس.</p>",
+    "labExamination": "<p>فحص وظائف الرئة.</p>",
+    "radiologyExamination": "<img src=\"https://picsum.photos/seed/lungs/400/200\" alt=\"lungs-xray\" />",
+    "diagnosis": "<h2>التهاب قصبات مزمن.</h2>",
+    "medications": "<ul><li>بخاخ Ventolin</li><li>مضاد حيوي عند اللزوم</li></ul>",
+    "medicationHistory": "<p>مدخن منذ 10 سنوات.</p>",
+    "createdAt": "2024-06-19T08:25:00.000Z"
+  },
+  {
+    "id": "v6",
+    "patientId": "3",
+    "visitDate": "2024-07-10",
+    "clinicalExamination": "<p>متابعة لحالة آلام الظهر السابقة، تحسن ملحوظ.</p>",
+    "labExamination": "",
+    "radiologyExamination": "",
+    "diagnosis": "<p>تحسن بنسبة 80%.</p>",
+    "medications": "<p>استمرار التمارين العلاجية فقط.</p>",
+    "medicationHistory": "<p>لا يوجد جديد.</p>",
+    "createdAt": "2024-07-10T14:00:00.000Z"
   }
 ]
