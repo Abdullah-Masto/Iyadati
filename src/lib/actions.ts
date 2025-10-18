@@ -33,7 +33,7 @@ export async function createPatient(formData: FormData) {
     };
   }
 
-  revalidatePath("/dashboard/patients");
+  revalidatePath("/patients");
   return { message: "تمت إضافة المريض بنجاح." };
 }
 
@@ -65,7 +65,7 @@ export async function createVisit(formData: FormData) {
         };
     }
 
-    revalidatePath(`/dashboard/patients/${validatedFields.data.patientId}`);
+    revalidatePath(`/patients/${validatedFields.data.patientId}`);
     return { message: "تمت إضافة الزيارة بنجاح." };
 }
 
@@ -94,7 +94,7 @@ export async function createAttachment(formData: FormData) {
         };
     }
 
-    revalidatePath(`/dashboard/patients/${validatedFields.data.patientId}`);
+    revalidatePath(`/patients/${validatedFields.data.patientId}`);
     return { message: "تمت إضافة المرفق بنجاح." };
 }
 
@@ -111,6 +111,8 @@ export async function restoreBackup(data: { patients: Patient[]; visits: Visit[]
     try {
         await dbRestoreData(data);
         revalidatePath('/dashboard');
+        revalidatePath('/patients');
+        revalidatePath('/backup');
         return { success: true, message: "تمت استعادة البيانات بنجاح." };
     } catch (error) {
         return { success: false, message: "فشلت استعادة البيانات." };

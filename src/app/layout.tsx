@@ -1,18 +1,26 @@
-import type { Metadata } from 'next';
-import './globals.css';
-import { Toaster } from '@/components/ui/toaster';
-import './print.css';
+'use client';
 
-export const metadata: Metadata = {
-  title: 'عيادتي | ʿIyādatī',
-  description: 'نظام بسيط لإدارة السجلات الطبية الإلكترونية لعيادة طبيب منفرد.',
-};
+import * as React from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Toaster } from '@/components/ui/toaster';
+import './globals.css';
+import './print.css';
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  React.useEffect(() => {
+    if (pathname === '/') {
+      router.replace('/dashboard');
+    }
+  }, [pathname, router]);
+
+
   return (
     <html lang="ar" dir="rtl">
       <head>
