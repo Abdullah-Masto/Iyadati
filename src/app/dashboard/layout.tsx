@@ -32,6 +32,7 @@ const navItems = [
   { href: '/dashboard', icon: Home, label: 'لوحة التحكم', exact: true },
   { href: '/dashboard/patients', icon: Users, label: 'المرضى' },
   { href: '/dashboard/backup', icon: HardDriveDownload, label: 'النسخ الاحتياطي' },
+  { href: '/dashboard/settings', icon: Settings, label: 'الإعدادات' },
 ];
 
 export default function DashboardLayout({
@@ -91,9 +92,11 @@ export default function DashboardLayout({
             <DropdownMenuContent side="top" align="start" className="w-56">
                 <DropdownMenuLabel>حسابي</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard/settings">
                     <Settings className="ml-2 h-4 w-4" />
                     <span>الإعدادات</span>
+                  </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>

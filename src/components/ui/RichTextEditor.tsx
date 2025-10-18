@@ -5,7 +5,7 @@ import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
 import { useCallback } from 'react';
-import { Bold, Italic, Strikethrough, List, ListOrdered, Image as ImageIcon } from 'lucide-react';
+import { Bold, Italic, Strikethrough, List, ListOrdered, Image as ImageIcon, Heading2, Heading3 } from 'lucide-react';
 import { Toggle } from './toggle';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
@@ -59,14 +59,14 @@ const EditorToolbar = ({ editor }: { editor: any }) => {
         pressed={editor.isActive('heading', { level: 2 })}
         onPressedChange={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
       >
-        <span className="font-bold text-sm">H2</span>
+        <Heading2 className="h-4 w-4" />
       </Toggle>
       <Toggle
         size="sm"
         pressed={editor.isActive('heading', { level: 3 })}
         onPressedChange={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
       >
-        <span className="font-bold text-sm">H3</span>
+        <Heading3 className="h-4 w-4" />
       </Toggle>
       
       <div className="w-[1px] h-6 bg-border mx-1" />
@@ -88,7 +88,7 @@ const EditorToolbar = ({ editor }: { editor: any }) => {
 
       <div className="w-[1px] h-6 bg-border mx-1" />
 
-      <Button size="sm" variant="ghost" onClick={addImage}>
+      <Button size="sm" variant="ghost" onClick={addImage} type="button">
         <ImageIcon className="h-4 w-4" />
       </Button>
     </div>
@@ -105,7 +105,7 @@ export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorP
       Image.configure({
         inline: false,
         HTMLAttributes: {
-          class: 'rounded-md',
+          class: 'rounded-md my-2',
         },
       }),
       Placeholder.configure({
