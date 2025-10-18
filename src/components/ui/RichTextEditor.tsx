@@ -20,10 +20,6 @@ interface RichTextEditorProps {
 const EditorToolbar = ({ editor }: { editor: any }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  if (!editor) {
-    return null;
-  }
-
   const handleFileChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file && editor) {
@@ -41,6 +37,10 @@ const EditorToolbar = ({ editor }: { editor: any }) => {
   const addImage = useCallback(() => {
     fileInputRef.current?.click();
   }, []);
+
+  if (!editor) {
+    return null;
+  }
 
   return (
     <div className="border border-input rounded-t-md p-1 flex items-center gap-1 flex-wrap bg-background">
