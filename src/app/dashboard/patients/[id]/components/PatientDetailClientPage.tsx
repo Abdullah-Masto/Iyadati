@@ -8,6 +8,8 @@ import { z } from 'zod';
 import { format } from 'date-fns';
 import { ar } from 'date-fns/locale';
 import { CalendarIcon, FileIcon, Paperclip, PlusCircle, Printer, Upload, Stethoscope, FlaskConical, BookImage, Pill, ScrollText, History } from 'lucide-react';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 import type { Patient, Visit, Attachment } from '@/lib/definitions';
 import { useToast } from '@/hooks/use-toast';
@@ -135,6 +137,7 @@ export default function PatientDetailClientPage({
   const { toast } = useToast();
   const [isAddingVisit, setIsAddingVisit] = React.useState(false);
   const [attachmentFormKey, setAttachmentFormKey] = React.useState(Date.now());
+  const [isPrinting, setIsPrinting] = React.useState(false);
 
 
   const visitForm = useForm<VisitFormValues>({
@@ -154,10 +157,72 @@ export default function PatientDetailClientPage({
     resolver: zodResolver(AttachmentSchema),
   });
   
-  const handlePrint = () => {
-    // This triggers the browser's print dialog.
-    // The printable content is controlled by print.css.
-    window.print();
+  const handlePrint = async () => {
+    const printContent = document.getElementById('print-container');
+    const pageContent = document.getElementById('page-content');
+    if (!printContent || !pageContent) return;
+
+    setIsPrinting(true);
+    toast({ title: 'جاري تحضير التقرير...', description: 'قد تستغرق العملية بضع لحظات.' });
+
+    // Temporarily make the printable content visible for html2canvas
+    pageContent.classList.add('hidden');
+    printContent.classList.remove('hidden');
+    printContent.classList.add('print-block');
+
+    try {
+        const canvas = await html2canvas(printContent, {
+            scale: 2, // Higher scale for better quality
+            useCORS: true,
+            allowTaint: true,
+            logging: false,
+        });
+
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF({
+            orientation: 'portrait',
+            unit: 'pt',
+            format: 'a4',
+        });
+
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        const ratio = canvasWidth / canvasHeight;
+        const imgWidth = pdfWidth - 80; // with margin
+        const imgHeight = imgWidth / ratio;
+
+        let position = 0;
+        let heightLeft = imgHeight;
+
+        pdf.addImage(imgData, 'PNG', 40, 40, imgWidth, imgHeight);
+        heightLeft -= pdfHeight;
+
+        while (heightLeft > 0) {
+            position = heightLeft - imgHeight;
+            pdf.addPage();
+            pdf.addImage(imgData, 'PNG', 40, position - 40, imgWidth, imgHeight);
+            heightLeft -= pdfHeight;
+        }
+
+        pdf.save(`report-${patient.fullName}-${new Date().toISOString().split('T')[0]}.pdf`);
+        toast({ title: 'نجاح', description: 'تم إنشاء ملف PDF بنجاح.' });
+
+    } catch (error) {
+        toast({
+            variant: 'destructive',
+            title: 'فشل إنشاء PDF',
+            description: 'حدث خطأ أثناء إنشاء التقرير.',
+        });
+        console.error(error);
+    } finally {
+        // Revert visibility
+        printContent.classList.remove('print-block');
+        printContent.classList.add('hidden');
+        pageContent.classList.remove('hidden');
+        setIsPrinting(false);
+    }
   };
 
   async function onVisitSubmit(data: VisitFormValues) {
@@ -222,16 +287,16 @@ export default function PatientDetailClientPage({
 
   return (
     <>
-    <div className="space-y-6 no-print" id="page-content">
+    <div className="space-y-6" id="page-content">
       <Card id="patient-info">
         <CardHeader className="flex flex-row items-start justify-between">
           <div>
             <CardTitle className="text-2xl font-headline">{patient.fullName}</CardTitle>
             <CardDescription>العمر: {age} سنة | تاريخ التسجيل: {format(new Date(patient.createdAt), 'd MMMM yyyy', { locale: ar })}</CardDescription>
           </div>
-          <Button variant="outline" size="icon" onClick={handlePrint}>
+          <Button variant="outline" size="icon" onClick={handlePrint} disabled={isPrinting}>
             <Printer className="h-4 w-4" />
-            <span className="sr-only">طباعة التقرير</span>
+            <span className="sr-only">تنزيل تقرير PDF</span>
           </Button>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -410,7 +475,7 @@ export default function PatientDetailClientPage({
     </div>
 
     {/* This is the hidden printable version */}
-    <div id="print-container" className="hidden print-block">
+    <div id="print-container" className="hidden">
         <div id="print-header">
             <h1 className="font-headline text-center text-2xl font-bold mb-4">تقرير المريض</h1>
             <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm mb-4">

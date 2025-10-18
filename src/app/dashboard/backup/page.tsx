@@ -6,23 +6,27 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { HardDriveDownload, HardDriveUpload } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { downloadBackup, restoreBackup } from '@/lib/actions';
+import { useRouter } from 'next/navigation';
 
 export default function BackupPage() {
   const { toast } = useToast();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [isRestoring, setIsRestoring] = React.useState(false);
   const [isDownloading, setIsDownloading] = React.useState(false);
+  const router = useRouter();
 
   const handleBackup = async () => {
     setIsDownloading(true);
     toast({ title: 'جاري إنشاء النسخة الاحتياطية...', description: 'قد يستغرق هذا بعض الوقت.' });
     
     try {
-        // In a real app, you would fetch this from an API route.
-        const backupData = {
-          // This is placeholder data. A real implementation would fetch from data.ts
-        };
-        const dataStr = JSON.stringify(backupData, null, 2);
+        const result = await downloadBackup();
+        if (!result.success || !result.data) {
+            throw new Error(result.message || 'فشلت عملية النسخ الاحتياطي.');
+        }
+
+        const dataStr = JSON.stringify(result.data, null, 2);
         const dataBlob = new Blob([dataStr], { type: 'application/json' });
         const url = window.URL.createObjectURL(dataBlob);
         const link = document.createElement('a');
@@ -61,24 +65,26 @@ export default function BackupPage() {
         setIsRestoring(true);
         toast({ title: 'جاري استعادة البيانات...', description: 'سيتم تحديث الصفحة بعد الانتهاء.' });
         
-        // In a real app, you would call an action to restore this data.
-        // const result = await restoreBackup(data);
+        const result = await restoreBackup(data);
 
-        // if (result.success) {
+        if (result.success) {
           toast({ title: 'نجاح', description: 'تمت استعادة البيانات بنجاح. سيتم إعادة تحميل الصفحة.' });
-          setTimeout(() => window.location.reload(), 2000);
-        // } else {
-        //   throw new Error(result.message || 'فشلت عملية الاستعادة.');
-        // }
+          // Use router.refresh() for better UX with Next.js App Router
+          router.refresh();
+        } else {
+          throw new Error(result.message || 'فشلت عملية الاستعادة.');
+        }
 
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'ملف غير صالح.';
+        const message = error instanceof Error ? error.message : 'ملف غير صالح أو تالف.';
         toast({ title: 'خطأ في الاستعادة', description: message, variant: 'destructive' });
+      } finally {
         setIsRestoring(false);
       }
     };
     reader.readAsText(file);
-    event.target.value = '';
+    // Reset file input to allow uploading the same file again
+    if(event.target) event.target.value = '';
   };
 
   return (
@@ -102,11 +108,11 @@ export default function BackupPage() {
         <CardHeader>
           <CardTitle>استعادة البيانات</CardTitle>
           <CardDescription>
-            قم باستعادة بيانات العيادة من ملف نسخة احتياطية. سيتم استبدال جميع البيانات الحالية بالبيانات الموجودة في الملف.
+            قم باستعادة بيانات العيادة من ملف نسخة احتياطية. <strong className="text-destructive">تحذير:</strong> سيتم استبدال جميع البيانات الحالية بالبيانات الموجودة في الملف.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button onClick={handleRestoreClick} disabled={isRestoring}>
+          <Button variant="destructive" onClick={handleRestoreClick} disabled={isRestoring}>
             <HardDriveUpload className="ml-2 h-4 w-4" />
             {isRestoring ? 'جاري الاستعادة...' : 'استعادة من ملف'}
           </Button>
