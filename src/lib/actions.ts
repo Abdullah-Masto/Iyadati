@@ -1,9 +1,12 @@
-"use server";
+'use server';
 
-import { revalidatePath } from "next/cache";
-import { z } from "zod";
-import { createPatient as dbCreatePatient, createVisit as dbCreateVisit, getBackupData, restoreData as dbRestoreData } from "./data";
-import type { Patient, Visit } from './definitions';
+import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+import { 
+  createPatient as dbCreatePatient, 
+  createVisit as dbCreateVisit, 
+  createAttachment as dbCreateAttachment,
+} from './data';
 
 const PatientSchema = z.object({
   fullName: z.string().min(3, { message: "الاسم الكامل مطلوب." }),
@@ -29,14 +32,13 @@ export async function createPatient(formData: FormData) {
 
   try {
     await dbCreatePatient(validatedFields.data);
+    revalidatePath("/dashboard/patients");
+    return { message: "تمت إضافة المريض بنجاح." };
   } catch (error) {
     return {
       message: "فشل في قاعدة البيانات: لا يمكن إنشاء المريض.",
     };
   }
-
-  revalidatePath("/dashboard/patients");
-  return { message: "تمت إضافة المريض بنجاح." };
 }
 
 const VisitSchema = z.object({
@@ -51,16 +53,7 @@ const VisitSchema = z.object({
 });
 
 export async function createVisit(formData: FormData) {
-    const validatedFields = VisitSchema.safeParse({
-        patientId: formData.get("patientId"),
-        visitDate: formData.get("visitDate"),
-        clinicalExamination: formData.get("clinicalExamination"),
-        labExamination: formData.get("labExamination"),
-        radiologyExamination: formData.get("radiologyExamination"),
-        diagnosis: formData.get("diagnosis"),
-        medications: formData.get("medications"),
-        medicationHistory: formData.get("medicationHistory"),
-    });
+    const validatedFields = VisitSchema.safeParse(Object.fromEntries(formData.entries()));
 
     if (!validatedFields.success) {
         return {
@@ -71,12 +64,43 @@ export async function createVisit(formData: FormData) {
     
     try {
         await dbCreateVisit(validatedFields.data);
+        revalidatePath(`/dashboard/patients/${validatedFields.data.patientId}`);
+        return { message: "تمت إضافة الزيارة بنجاح." };
     } catch (error) {
         return {
             message: "فشل في قاعدة البيانات: لا يمكن إضافة الزيارة.",
         };
     }
+}
 
-    revalidatePath(`/dashboard/patients/${validatedFields.data.patientId}`);
-    return { message: "تمت إضافة الزيارة بنجاح." };
+const AttachmentSchema = z.object({
+    patientId: z.string(),
+    fileName: z.string().min(1, { message: "اسم الملف مطلوب." }),
+});
+
+export async function createAttachment(formData: FormData) {
+    const validatedFields = AttachmentSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: "فشلت الإضافة. يرجى تحديد ملف.",
+        };
+    }
+
+    try {
+        // Note: In a real app, you would handle file upload to a blob storage here
+        // and save the URL/reference instead of just the file name.
+        await dbCreateAttachment({
+            patientId: validatedFields.data.patientId,
+            fileName: validatedFields.data.fileName,
+            url: `/path/to/attachments/${validatedFields.data.fileName}`, // Placeholder URL
+        });
+        revalidatePath(`/dashboard/patients/${validatedFields.data.patientId}`);
+        return { message: "تم رفع المرفق بنجاح." };
+    } catch (error) {
+        return {
+            message: "فشل في قاعدة البيانات: لا يمكن إضافة المرفق.",
+        };
+    }
 }

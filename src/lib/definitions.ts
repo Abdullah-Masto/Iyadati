@@ -19,3 +19,11 @@ export type Visit = {
   medicationHistory?: string;
   createdAt: string;
 };
+
+export type Attachment = {
+  id: string;
+  patientId: string;
+  fileName: string;
+  url: string; // URL to the stored file
+  createdAt: string;
+};
