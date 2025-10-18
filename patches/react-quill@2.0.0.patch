@@ -1,0 +1,198 @@
+diff --git a/node_modules/react-quill/lib/component.js b/node_modules/react-quill/lib/component.js
+index 9ea1562..a183597 100644
+--- a/node_modules/react-quill/lib/component.js
++++ b/node_modules/react-quill/lib/component.js
+@@ -1,5 +1,5 @@
+ 'use strict';
+-var React = require('react');
++var React = require('react');_
+ var ReactDOM = require('react-dom');
+ var Quill = require('quill');
+ var find = require('lodash/find');
+@@ -102,7 +102,7 @@
+ 	},
+ 
+ 	getEditor: function() {
+-		return this.editor;
++		return this.quill;
+ 	},
+ 
+ 	/**
+@@ -128,7 +128,7 @@
+ 	 * Creates an editor on the given element. The editor will be passed the
+ 	 * preceding accumulated functions (via `getEditorConfig`: `modules`,
+ 	 * `formats`, `bounds` and `theme`).
+-	 */
++	 */_
+ 	createEditor: function($el, config) {
+ 		var editor = new Quill($el, config);
+ 		if (this.props.onKeyDown) editor.container.addEventListener('keydown', this.props.onKeyDown);
+@@ -137,13 +137,13 @@
+ 	},
+ 
+ 	hookEditor: function(editor) {
+-		// Expose the editor on change events via a weaker, unprivileged proxy
+-		// object that does not allow accidentally modifying editor state.
++		// Expose the editor on change events via a weaker, unprivileged proxy_
++		// object that does not allow accidentally modifying editor state._
+ 		var unprivilegedEditor = this.makeUnprivilegedEditor(editor);
+ 
+ 		this.handleTextChange = function(delta, oldDelta, source) {
+ 			if (this.props.onValueChange) {
+-				this.props.onValueChange(editor.root.innerHTML, delta, source, unprivilegedEditor);
++				this.props.onValueChange(editor.root.innerHTML, delta, source, unprivilegedEditor);_
+ 			}
+ 			if (this.props.onChange) {
+ 				this.props.onChange(editor.root.innerHTML, delta, source, unprivilegedEditor);
+@@ -169,20 +169,20 @@
+ 	},
+ 
+ 	setEditorValue: function(editor, value) {
+-		var sel = editor.getSelection();
++		var sel = editor.getSelection();_
+ 		if (value) editor.pasteHTML(value);
+ 		else editor.setText('');
+-		if (sel) this.setEditorSelection(editor, sel);
++		if (sel) this.setEditorSelection(editor, sel);_
+ 	},
+ 
+ 	setEditorSelection: function(editor, range) {
+-		if (range) {
++		if (range) {_
+ 			// Validate bounds before applying.
+ 			var length = editor.getLength();
+ 			range.index = Math.max(0, Math.min(range.index, length-1));
+-			range.length = Math.max(0, Math.min(range.length, (length-1)-range.index));
++			range.length = Math.max(0, Math.min(range.length, (length-1)-range.index));_
+ 		}
+-		editor.setSelection(range);
++		editor.setSelection(range);_
+ 	},
+ 
+ 	/*
+@@ -211,7 +211,7 @@
+ 	 */
+ 	componentDidMount: function() {
+ 		var self = this;
+-		this.editor = this.createEditor(
++		this.quill = this.createEditor(
+ 			this.getEditorElement(),
+ 			this.getEditorConfig()
+ 		);
+@@ -219,30 +219,30 @@
+ 		// this.setEditorSelection(this.editor, this.props.selection);
+ 		this.setEditorValue(this.editor, this.props.value || this.props.defaultValue);
+ 		this.hookEditor(this.editor);
+-		if (this.props.onFocus) {
++		if (this.props.onFocus) {_
+ 			this.editor.on('selection-change', function(range) {
+ 				if (range) self.props.onFocus(range, self.makeUnprivilegedEditor(self.editor));
+ 			});
+ 		}
+-		if (this.props.onBlur) {
++		if (this.props.onBlur) {_
+ 			this Quill.on('selection-change', function(range) {
+ 				if (!range) self.props.onBlur(self.makeUnprivilegedEditor(self.editor));
+ 			});
+ 		}
+-		if (this.props.onKeyUp) {
++		if (this.props.onKeyUp) {_
+ 			this.editor.on('text-change', function() {
+ 				self.props.onKeyUp();
+ 			});
+ 		}
+-		if (this.props.onKeyDown) {
++		if (this.props.onKeyDown) {_
+ 			this.editor.on('text-change', function() {
+ 				self.props.onKeyDown();
+ 			});
+ 		}
+-	},
++	},_
+ 
+ 	/**
+ 	Un-register selection change handler.
+ 	*/
+ 	componentWillUnmount: function() {
+-		if (this.editor) {
++		if (this.quill) {
+ 			this.unhookEditor(this.editor);
+-			this.editor = null;
++			this.quill = null;
+ 		}
+ 	},
+ 
+@@ -262,7 +262,7 @@
+ 	componentDidUpdate: function(prevProps, prevState) {
+ 		// Check if the component is being controlled.
+ 		if (this.props.value) {
+-			// We don't want to reply to remote changes.
++			// We don't want to reply to remote changes._
+ 			if (this.props.value !== this.state.value) {
+ 				this.setEditorValue(this.editor, this.props.value);
+ 			}
+@@ -270,12 +270,12 @@
+ 
+ 		if (this.props.selection) {
+ 			if (this.props.selection !== this.state.selection) {
+-				this.setEditorSelection(this.editor, this.props.selection);
++				this.setEditorSelection(this.quill, this.props.selection);_
+ 			}
+ 		}
+ 
+ 		// Rerender the toolbar if the theme changed
+-		if (this.props.theme !== prevProps.theme) {
++		if (this.props.theme !== prevProps.theme) {_
+ 			this.unhookEditor(this.editor);
+ 			this.componentDidMount();
+ 		}
+@@ -285,16 +285,16 @@
+ 	Focus the editor.
+ 	*/
+ 	focus: function() {
+-		this.editor.focus();
++		this.quill.focus();
+ 	},
+ 
+ 	/*
+ 	Removes focus from the editor.
+ 	*/
+ 	blur: function() {
+-		this.editor.blur();
++		this.quill.blur();
+ 	},
+ 
+ 	/*
+ 	Returns the DIV element where the editor is mounted.
+ 	*/
+ 	getEditorElement: function() {
+-		return ReactDOM.findDOMNode(this.refs.editor);
++		return this.refs.editor;
+ 	},
+ 
+ 	/*
+@@ -342,7 +342,7 @@
+ 		var children = this.props.children;
+ 		var editor = React.DOM.div({
+ 			ref: 'editor',
+-			className: 'quill-contents',
++			className: 'quill-contents',_
+ 			dangerouslySetInnerHTML: { __html:this.getEditorContents() }
+ 		});
+ 
+@@ -353,7 +353_7 @@
+ 		// `key` is required to force React to re-render when the theme
+ 		// changes.
+ 		return React.DOM.div({
+-			key: this.state.generation,
++			key: this.state.generation,_
+ 			style: this.props.style,
+ 			className: ['quill', this.props.className].join(' '),
+ 			onChange: this.preventDefault },
+@@ -367,4 +367,4 @@
+ 
+ module.exports = QuillComponent;
+ 
+-QuillComponent.Toolbar = require('./toolbar');
+\ No newline at end of file
++QuillComponent.Toolbar = require('./toolbar');

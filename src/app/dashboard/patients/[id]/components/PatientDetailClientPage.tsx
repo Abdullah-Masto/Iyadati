@@ -283,18 +283,12 @@ export default function PatientDetailClientPage({
                                   {section.label}
                                 </FormLabel>
                                 <FormControl>
-                                  <Controller
-                                      control={visitForm.control}
-                                      name={section.name}
-                                      render={({ field }) => (
-                                          <ReactQuill
-                                              theme="snow"
-                                              value={field.value}
-                                              onChange={field.onChange}
-                                              modules={quillModules}
-                                              className="bg-white"
-                                          />
-                                      )}
+                                  <ReactQuill
+                                      theme="snow"
+                                      value={field.value}
+                                      onChange={field.onChange}
+                                      modules={quillModules}
+                                      className="bg-white"
                                   />
                                 </FormControl>
                                 <FormMessage />
@@ -380,7 +374,7 @@ export default function PatientDetailClientPage({
                             />
                             <Button type="submit" disabled={attachmentForm.formState.isSubmitting} className="w-full sm:w-auto">
                                 <Upload className="ml-2 h-4 w-4" />
-                                {attachmentForm.formState.isSubmitting ? 'جاري الرفع...' : 'رفع الملف'}
+                                {attachmentForm.state.isSubmitting ? 'جاري الرفع...' : 'رفع الملف'}
                             </Button>
                         </form>
                     </Form>
@@ -413,5 +407,3 @@ export default function PatientDetailClientPage({
     </div>
   );
 }
-
-    
