@@ -105,7 +105,7 @@ function PatientHistoryTab({ visits }: { visits: Visit[] }) {
                 </CardHeader>
                 <CardContent>
                   <div 
-                    className="prose prose-sm max-w-none prose-p:my-1" 
+                    className="prose prose-sm dark:prose-invert max-w-none prose-p:my-1" 
                     dangerouslySetInnerHTML={{ __html: visit[selectedSection] || '' }} 
                   />
                 </CardContent>
@@ -155,6 +155,8 @@ export default function PatientDetailClientPage({
   });
   
   const handlePrint = () => {
+    // This triggers the browser's print dialog.
+    // The printable content is controlled by print.css.
     window.print();
   };
 
@@ -219,26 +221,27 @@ export default function PatientDetailClientPage({
 
 
   return (
-    <div className="space-y-6" id="print-area">
-      <Card id="print-patient-info" className="print-section">
+    <>
+    <div className="space-y-6 no-print" id="page-content">
+      <Card id="patient-info">
         <CardHeader className="flex flex-row items-start justify-between">
           <div>
             <CardTitle className="text-2xl font-headline">{patient.fullName}</CardTitle>
             <CardDescription>العمر: {age} سنة | تاريخ التسجيل: {format(new Date(patient.createdAt), 'd MMMM yyyy', { locale: ar })}</CardDescription>
           </div>
-          <Button variant="outline" size="icon" onClick={handlePrint} className="no-print">
+          <Button variant="outline" size="icon" onClick={handlePrint}>
             <Printer className="h-4 w-4" />
             <span className="sr-only">طباعة التقرير</span>
           </Button>
         </CardHeader>
-        <CardContent className="print-info grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <p><strong>رقم الهاتف:</strong> {patient.phone || 'لا يوجد'}</p>
             <p><strong>العنوان:</strong> {patient.address || 'لا يوجد'}</p>
             <p><strong>تاريخ الميلاد:</strong> {format(new Date(patient.birthDate), 'd MMMM yyyy', { locale: ar })}</p>
         </CardContent>
       </Card>
       
-      <Tabs defaultValue="notes" className="no-print">
+      <Tabs defaultValue="notes">
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="notes"><Stethoscope className="ml-2 h-4 w-4" />الزيارات</TabsTrigger>
           <TabsTrigger value="history"><History className="ml-2 h-4 w-4" />تاريخ المريض</TabsTrigger>
@@ -314,7 +317,7 @@ export default function PatientDetailClientPage({
               )}
             </div>
 
-            <div className="mt-6 space-y-4" id="print-notes">
+            <div className="mt-6 space-y-4" id="visits-history">
               <h3 className="text-lg font-semibold">تاريخ الزيارات</h3>
               {(initialVisits || []).length > 0 ? (
                 <Accordion type="single" collapsible className="w-full">
@@ -333,7 +336,7 @@ export default function PatientDetailClientPage({
                               visit[section.name] && (
                                 <div key={section.name}>
                                   <h4 className="font-bold flex items-center gap-2 mb-2"><section.icon className="h-4 w-4" />{section.label}</h4>
-                                  <div className="prose prose-sm max-w-none prose-p:my-1" dangerouslySetInnerHTML={{ __html: visit[section.name]! }} />
+                                  <div className="prose prose-sm dark:prose-invert max-w-none prose-p:my-1" dangerouslySetInnerHTML={{ __html: visit[section.name]! }} />
                                 </div>
                               )
                             ))}
@@ -384,7 +387,7 @@ export default function PatientDetailClientPage({
                 </CardContent>
             </Card>
 
-            <div className="mt-6 space-y-2" id="print-attachments">
+            <div className="mt-6 space-y-2" id="attachments-list">
                 <h3 className="text-lg font-semibold">الملفات المرفقة</h3>
                 {(initialAttachments || []).length > 0 ? (
                     <ul className="divide-y divide-border rounded-md border">
@@ -404,9 +407,43 @@ export default function PatientDetailClientPage({
             </div>
         </TabsContent>
       </Tabs>
-      
-      <div id="print-container" className="hidden">
-      </div>
     </div>
+
+    {/* This is the hidden printable version */}
+    <div id="print-container" className="hidden print-block">
+        <div id="print-header">
+            <h1 className="font-headline text-center text-2xl font-bold mb-4">تقرير المريض</h1>
+            <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm mb-4">
+                <p><strong>اسم المريض:</strong> {patient.fullName}</p>
+                <p><strong>العمر:</strong> {age} سنة</p>
+                <p><strong>تاريخ الميلاد:</strong> {format(new Date(patient.birthDate), 'd MMMM yyyy', { locale: ar })}</p>
+                <p><strong>تاريخ التسجيل:</strong> {format(new Date(patient.createdAt), 'd MMMM yyyy', { locale: ar })}</p>
+                <p><strong>رقم الهاتف:</strong> {patient.phone || 'لا يوجد'}</p>
+                <p><strong>العنوان:</strong> {patient.address || 'لا يوجد'}</p>
+            </div>
+        </div>
+        <hr className="my-4" />
+        <div id="print-visits">
+            <h2 className="font-headline text-xl font-bold my-4">تاريخ الزيارات والفحوصات</h2>
+            {(initialVisits || []).map(visit => (
+                <div key={visit.id} className="mb-6 visit-print-item">
+                    <h3 className="font-bold text-base mb-2 border-b pb-1">
+                        تاريخ الزيارة: {format(new Date(visit.visitDate), 'eeee, d MMMM yyyy', { locale: ar })}
+                    </h3>
+                    <div className="space-y-4">
+                        {visitSections.map(section => (
+                            visit[section.name] && (
+                            <div key={section.name}>
+                                <h4 className="font-bold flex items-center gap-2 mb-1"><section.icon className="h-4 w-4" />{section.label}</h4>
+                                <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: visit[section.name]! }} />
+                            </div>
+                            )
+                        ))}
+                    </div>
+                </div>
+            ))}
+        </div>
+    </div>
+    </>
   );
 }
