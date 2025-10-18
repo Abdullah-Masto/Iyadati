@@ -1,0 +1,26 @@
+[
+  {
+    "id": "v1",
+    "patientId": "1",
+    "visitDate": "2023-10-26",
+    "clinicalExamination": "<p>المريض يعاني من <strong>صداع نصفي</strong> حاد.</p><img src=\"https://picsum.photos/seed/brain/400/200\" alt=\"x-ray\" />",
+    "labExamination": "<p>فحص دم شامل، النتائج <em>طبيعية</em>.</p>",
+    "radiologyExamination": "",
+    "diagnosis": "<h2>صداع نصفي مع هالة بصرية.</h2>",
+    "medications": "<ul><li>Sumatriptan 50mg عند اللزوم.</li></ul>",
+    "medicationHistory": "<p>لا يوجد تاريخ مرضي مهم.</p>",
+    "createdAt": "2024-01-01T12:00:00.000Z"
+  },
+  {
+    "id": "v2",
+    "patientId": "2",
+    "visitDate": "2023-11-01",
+    "clinicalExamination": "<p>شكوى من ألم في الحلق وسعال جاف.</p>",
+    "labExamination": "",
+    "radiologyExamination": "",
+    "diagnosis": "<h3>التهاب بلعوم فيروسي.</h3>",
+    "medications": "<ol><li>مسكنات</li><li>مشروبات دافئة</li></ol>",
+    "medicationHistory": "<p>حساسية من <strong>البنسلين</strong>.</p>",
+    "createdAt": "2024-01-01T12:00:00.000Z"
+  }
+]

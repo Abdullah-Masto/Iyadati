@@ -112,7 +112,8 @@ export async function downloadBackup() {
         const data = await getAllData();
         return { success: true, data };
     } catch (error) {
-        return { success: false, message: 'فشل تصدير البيانات.' };
+        const message = error instanceof Error ? error.message : 'فشل تصدير البيانات.';
+        return { success: false, message };
     }
 }
 
@@ -123,7 +124,7 @@ export async function restoreBackup(data: any) {
             throw new Error('ملف النسخة الاحتياطية غير صالح أو تالف.');
         }
         await restoreAllData(data);
-        revalidatePath('/dashboard', 'layout');
+        revalidatePath('/', 'layout');
         return { success: true };
     } catch (error) {
         const message = error instanceof Error ? error.message : 'فشلت عملية الاستعادة.';

@@ -1,0 +1,16 @@
+[
+    {
+        "id": "a1",
+        "patientId": "1",
+        "fileName": "تحليل_الدم_الشامل.pdf",
+        "url": "#",
+        "createdAt": "2023-10-26T10:00:00Z"
+    },
+    {
+        "id": "a2",
+        "patientId": "1",
+        "fileName": "صورة_اشعة_الصدر.jpg",
+        "url": "#",
+        "createdAt": "2023-09-15T14:30:00Z"
+    }
+]
