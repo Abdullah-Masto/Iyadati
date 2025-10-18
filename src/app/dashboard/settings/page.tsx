@@ -13,7 +13,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Separator } from '@/components/ui/separator';
 
 const ClinicProfileSchema = z.object({
   clinicName: z.string().min(2, 'اسم العيادة مطلوب'),
@@ -57,6 +56,8 @@ export default function SettingsPage() {
         title: 'نجاح',
         description: 'تم حفظ معلومات العيادة بنجاح.',
       });
+      // Force a re-render to update the sidebar if needed.
+      window.dispatchEvent(new Event('storage'));
     } catch (error) {
       toast({
         title: 'خطأ',
@@ -114,7 +115,7 @@ export default function SettingsPage() {
                   <FormItem>
                     <FormLabel>اسم الطبيب</FormLabel>
                     <FormControl>
-                      <Input placeholder="د. عبدالله" {...field} />
+                      <Input placeholder="اسم الطبيب" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

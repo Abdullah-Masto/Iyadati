@@ -44,16 +44,27 @@ export default function DashboardLayout({
   const [doctorName, setDoctorName] = React.useState('الطبيب');
   const [specialty, setSpecialty] = React.useState('التخصص');
 
-  React.useEffect(() => {
+  const updateProfile = () => {
     try {
       const savedProfile = localStorage.getItem('clinicProfile');
       if (savedProfile) {
         const profile = JSON.parse(savedProfile);
         setDoctorName(profile.doctorName || 'الطبيب');
         setSpecialty(profile.specialty || 'التخصص');
+      } else {
+        setDoctorName('الطبيب');
+        setSpecialty('التخصص');
       }
     } catch (error) {
       console.error("Failed to load clinic profile from localStorage", error);
+    }
+  }
+
+  React.useEffect(() => {
+    updateProfile();
+    window.addEventListener('storage', updateProfile);
+    return () => {
+      window.removeEventListener('storage', updateProfile);
     }
   }, []);
 
