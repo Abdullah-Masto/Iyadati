@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import dynamic from 'next/dynamic';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { format } from 'date-fns';
@@ -21,7 +21,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
+import { RichTextEditor } from '@/components/ui/RichTextEditor';
 
 const VisitSchema = z.object({
   visitDate: z.string().min(1, 'تاريخ الفحص مطلوب'),
@@ -95,7 +95,7 @@ function PatientHistoryTab({ visits }: { visits: Visit[] }) {
                 <CardContent>
                   <div 
                     className="prose prose-sm max-w-none prose-p:my-1" 
-                    dangerouslySetInnerHTML={{ __html: visit[selectedSection]?.replace(/\n/g, '<br />') || '' }} 
+                    dangerouslySetInnerHTML={{ __html: visit[selectedSection] || '' }} 
                   />
                 </CardContent>
               </Card>
@@ -272,12 +272,16 @@ export default function PatientDetailClientPage({
                                 name={section.name}
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel className="flex items-center gap-2">
+                                        <FormLabel className="flex items-center gap-2 mb-2">
                                             <section.icon className="h-4 w-4" />
                                             {section.label}
                                         </FormLabel>
                                         <FormControl>
-                                            <Textarea {...field} rows={5} value={field.value || ''}/>
+                                            <RichTextEditor 
+                                              value={field.value || ''}
+                                              onChange={field.onChange}
+                                              placeholder={`اكتب ${section.label} هنا...`}
+                                            />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -318,7 +322,7 @@ export default function PatientDetailClientPage({
                               visit[section.name] && (
                                 <div key={section.name}>
                                   <h4 className="font-bold flex items-center gap-2 mb-2"><section.icon className="h-4 w-4" />{section.label}</h4>
-                                  <div className="prose prose-sm max-w-none prose-p:my-1" dangerouslySetInnerHTML={{ __html: visit[section.name]!.replace(/\n/g, '<br />') }} />
+                                  <div className="prose prose-sm max-w-none prose-p:my-1" dangerouslySetInnerHTML={{ __html: visit[section.name]! }} />
                                 </div>
                               )
                             ))}

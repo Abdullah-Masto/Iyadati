@@ -1,0 +1,131 @@
+'use client';
+
+import { useEditor, EditorContent, BubbleMenu, FloatingMenu } from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit';
+import Image from '@tiptap/extension-image';
+import Placeholder from '@tiptap/extension-placeholder';
+import { useCallback } from 'react';
+import { Bold, Italic, Strikethrough, Code, List, ListOrdered, Image as ImageIcon, Pilcrow } from 'lucide-react';
+import { Button } from './button';
+import { Toggle } from './toggle';
+import { cn } from '@/lib/utils';
+
+interface RichTextEditorProps {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+}
+
+const EditorToolbar = ({ editor }: { editor: any }) => {
+  if (!editor) {
+    return null;
+  }
+
+  const addImage = useCallback(() => {
+    const url = window.prompt('أدخل رابط الصورة:');
+    if (url) {
+      editor.chain().focus().setImage({ src: url }).run();
+    }
+  }, [editor]);
+
+  return (
+    <div className="border border-input rounded-t-md p-1 flex items-center gap-1 flex-wrap">
+      <Toggle
+        size="sm"
+        pressed={editor.isActive('bold')}
+        onPressedChange={() => editor.chain().focus().toggleBold().run()}
+      >
+        <Bold className="h-4 w-4" />
+      </Toggle>
+      <Toggle
+        size="sm"
+        pressed={editor.isActive('italic')}
+        onPressedChange={() => editor.chain().focus().toggleItalic().run()}
+      >
+        <Italic className="h-4 w-4" />
+      </Toggle>
+      <Toggle
+        size="sm"
+        pressed={editor.isActive('strike')}
+        onPressedChange={() => editor.chain().focus().toggleStrike().run()}
+      >
+        <Strikethrough className="h-4 w-4" />
+      </Toggle>
+
+      <div className="w-[1px] h-6 bg-border mx-1" />
+
+      <Toggle
+        size="sm"
+        pressed={editor.isActive('heading', { level: 1 })}
+        onPressedChange={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
+      >
+        <span className="font-bold">H1</span>
+      </Toggle>
+      <Toggle
+        size="sm"
+        pressed={editor.isActive('heading', { level: 2 })}
+        onPressedChange={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+      >
+        <span className="font-bold">H2</span>
+      </Toggle>
+      
+      <div className="w-[1px] h-6 bg-border mx-1" />
+      
+      <Toggle
+        size="sm"
+        pressed={editor.isActive('bulletList')}
+        onPressedChange={() => editor.chain().focus().toggleBulletList().run()}
+      >
+        <List className="h-4 w-4" />
+      </Toggle>
+      <Toggle
+        size="sm"
+        pressed={editor.isActive('orderedList')}
+        onPressedChange={() => editor.chain().focus().toggleOrderedList().run()}
+      >
+        <ListOrdered className="h-4 w-4" />
+      </Toggle>
+
+      <div className="w-[1px] h-6 bg-border mx-1" />
+
+      <Button size="sm" variant="ghost" onClick={addImage}>
+        <ImageIcon className="h-4 w-4" />
+      </Button>
+    </div>
+  );
+};
+
+
+export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorProps) {
+  const editor = useEditor({
+    extensions: [
+      StarterKit.configure({
+        // Other options
+      }),
+      Image,
+      Placeholder.configure({
+        placeholder: placeholder || 'اكتب شيئاً...',
+      }),
+    ],
+    content: value,
+    onUpdate: ({ editor }) => {
+      onChange(editor.getHTML());
+    },
+    editorProps: {
+      attributes: {
+        class: cn(
+          'prose dark:prose-invert',
+          'min-h-[150px] w-full max-w-full rounded-b-md border border-t-0 border-input bg-background px-3 py-2 text-sm ring-offset-background',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+        ),
+      },
+    },
+  });
+
+  return (
+    <div>
+      <EditorToolbar editor={editor} />
+      <EditorContent editor={editor} />
+    </div>
+  );
+}
